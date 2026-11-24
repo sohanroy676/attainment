@@ -1,0 +1,26 @@
+{
+  "name": "Attainment",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "dev",
+  "workspaceFolder": "/workspaces/attainment",
+  "remoteUser": "vscode",
+  "containerEnv": {
+    "DJANGO_SETTINGS_MODULE": "config.settings.codespaces",
+    "DB_HOST": "db",
+    "UV_LINK_MODE": "copy"
+  },
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": { "label": "Attainment (runserver)", "onAutoForward": "notify" }
+  },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "hostRequirements": { "cpus": 2 },
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "charliermarsh.ruff"],
+      "settings": {
+        "python.defaultInterpreterPath": "/workspaces/attainment/.venv/bin/python"
+      }
+    }
+  }
+}

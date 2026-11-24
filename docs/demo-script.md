@@ -1,11 +1,19 @@
 # Demo script (mentor walk-through, v1.0.0 manual test M1)
 
-Setup, once: `docker compose up -d`, then
+Setup, once. Pick one:
+
+**GitHub Codespaces (no Docker on your laptop).** On the repository page choose Code, Codespaces, Create codespace on the branch to test. The first start runs `.devcontainer/setup.sh` itself (dependencies, database, migrations, both demo seeds; a few minutes). Then, in the codespace terminal:
+```
+uv run python manage.py runserver 0.0.0.0:8000
+```
+Open the forwarded port 8000 from the Ports tab (or the pop-up) and log in. The demo password is in `.env`: `grep DEMO_PASSWORD .env`. The course page addresses are printed by `uv run python manage.py seed_demo_course` (it is safe to run again). Stop the codespace when you finish (Codespaces menu, Stop) so it does not use free hours. A rebuilt codespace starts with an empty database; `bash .devcontainer/setup.sh` recreates the demo data.
+
+**Docker (self-hosted stack):** `docker compose up -d`, then
 ```
 docker compose exec app python manage.py seed_demo
 docker compose exec app python manage.py seed_demo_course
 ```
-`seed_demo` prints the demo password once; `seed_demo_course` prints the address of each college's course page. Demo college A numbers rolls 1.. in each of two sections (40 + 27 students); demo college B numbers 1-66 and 67-130 across the batch. All names and marks are invented.
+In Docker, `seed_demo` prints the demo password once; `seed_demo_course` prints the address of each college's course page. Demo college A numbers rolls 1.. in each of two sections (40 + 27 students); demo college B numbers 1-66 and 67-130 across the batch. All names and marks are invented.
 
 Use two browsers or private windows so you can be two people at once. Users are `a.iqac`, `a.hod`, `a.coordinator`, `a.lecturer`, `a.exam`, `a.principal`, `a.auditor` (and the same with `b.`).
 

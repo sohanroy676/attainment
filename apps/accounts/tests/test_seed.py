@@ -55,7 +55,10 @@ def test_demo_accounts_can_log_in_and_see_only_their_college(committed_db: None)
         assert username.encode() in client.get("/").content
 
 
-def test_seed_prints_a_generated_password_that_works(committed_db: None) -> None:
+def test_seed_prints_a_generated_password_that_works(
+    committed_db: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("DEMO_PASSWORD", raising=False)  # a .env value would skip generation
     output = _seed()
     password = output.split("Password for the new accounts: ")[1].strip()
     response = Client().post("/accounts/login/", {"username": "a.admin", "password": password})

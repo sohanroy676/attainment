@@ -19,6 +19,9 @@ A free, configurable web app that automates OBE (outcome-based education) CO/PO 
 2. A pure Python engine (exact `Decimal` arithmetic) runs the college's method and returns results plus a trace.
 3. HoD and coordinators review, approve and report.
 
+## Quickstart (GitHub Codespaces, no Docker on your machine)
+Open the repository on GitHub, then Code, Codespaces, Create. The first start installs everything and loads the demo data; then run `uv run python manage.py runserver 0.0.0.0:8000` and open the forwarded port 8000. Details: `docs/demo-script.md`. Free tier: 120 core-hours a month; stop the codespace when you are done.
+
 ## Quickstart (Docker)
 Needs Docker with Compose, and [uv](https://docs.astral.sh/uv/) for the first step. Nothing else is installed on your machine; PostgreSQL runs in a container.
 ```
