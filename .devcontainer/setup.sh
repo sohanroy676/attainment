@@ -4,7 +4,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-DB_HOST="${DB_HOST:-127.0.0.1}"
+if ! command -v pg_isready >/dev/null 2>&1 || [ -z "${DB_HOST:-}" ]; then
+    echo "This is not the Attainment dev container (no PostgreSQL client or DB_HOST)." >&2
+    echo "Run the command palette action 'Codespaces: Full Rebuild Container'." >&2
+    echo "If it opens in Recovery Mode, open 'View Creation Log' and send the error." >&2
+    exit 1
+fi
 
 uv sync
 
