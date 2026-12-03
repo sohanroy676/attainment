@@ -3,8 +3,7 @@
 {% block title %}{{ assessment.name }} - Attainment{% endblock %}
 {% block content %}
 <h1>{{ assessment.name }}</h1>
-<p>{{ assessment.offering }}, section {{ section.name }}</p>
-{% if messages %}<ul class="errorlist">{% for message in messages %}<li>{{ message }}</li>{% endfor %}</ul>{% endif %}
+<p class="muted"><a href="{% url 'marks:index' %}">&larr; All marks</a> &middot; {{ assessment.offering }}, section {{ section.name }}</p>
 <p>Type a number, or <strong>AB</strong> (absent), <strong>-</strong> (not attempted), WH, EX, NA. Blank means nothing entered.
 {% if editable %}<a href="{% url 'marks:template' assessment.pk section.pk %}">Download the sheet</a> | <a href="{% url 'marks:import' assessment.pk section.pk %}">Upload a filled sheet</a>{% endif %}</p>
 <form method="post">

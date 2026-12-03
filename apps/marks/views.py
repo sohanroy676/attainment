@@ -8,11 +8,14 @@ from django.contrib.messages import add_message, constants
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from apps.academics.models import Section
+from apps.academics.services import sections_visible_to
 from apps.accounts.services import has_permission
 from apps.assessments.models import Assessment
+from apps.assessments.services import papers_of
 from apps.imports.models import ImportBatch
 from apps.imports.parsers import UnreadableFile
 from apps.roster.models import Enrolment
@@ -23,6 +26,33 @@ from . import importer, services
 from .models import MarkCell, MarkSheetRow
 
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+
+@login_required
+def index(request: HttpRequest) -> HttpResponse:
+    """Where marks entry starts: every section the person may see, with its assessments."""
+    sections = list(
+        sections_visible_to(request.user)
+        .select_related("offering__course", "offering__term", "programme")
+        .order_by("offering__course__title", "name")
+    )
+    rows = []
+    for section in sections:
+        entries = []
+        for assessment in papers_of(section.offering):
+            if not services.can_read(request.user, assessment, section):
+                continue
+            entries.append(
+                {
+                    "assessment": assessment,
+                    "can_write": services.can_write(request.user, assessment, section),
+                    "has_paper": assessment.parts.exists(),
+                    "see": assessment.tool == "SEE",
+                }
+            )
+        if entries:
+            rows.append({"section": section, "entries": entries})
+    return render(request, "marks/index.html", {"rows": rows})
 
 
 @login_required
@@ -130,6 +160,7 @@ def _upload(
     assessment: Assessment,
     run: Callable[[str, bytes], ImportBatch],
     title: str,
+    sheet_url: str = "",
 ) -> HttpResponse:
     if request.method == "POST":
         if (too_many := throttled(request, "upload")) is not None:
@@ -146,7 +177,11 @@ def _upload(
                 add_message(request, constants.ERROR, "; ".join(error.messages))
             else:
                 return redirect("marks:batch", batch_id=batch.pk)
-    return render(request, "marks/upload.html", {"title": title, "assessment": assessment})
+    return render(
+        request,
+        "marks/upload.html",
+        {"title": title, "assessment": assessment, "sheet_url": sheet_url},
+    )
 
 
 @login_required
@@ -163,7 +198,8 @@ def upload_marks(
         return importer.preview_marks(assessment, section, name, content, request.user)
 
     title = f"Upload marks: {assessment.name}, section {section.name}"
-    return _upload(request, assessment, run, title)
+    sheet_url = reverse("marks:template", args=[assessment.pk, section.pk])
+    return _upload(request, assessment, run, title, sheet_url)
 
 
 @login_required

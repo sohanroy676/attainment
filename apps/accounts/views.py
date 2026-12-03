@@ -13,11 +13,12 @@ from django.shortcuts import render
 from django.urls import reverse_lazy
 from django.utils.http import urlsafe_base64_decode
 
+from apps.academics.services import offerings_visible_to, sections_visible_to
 from apps.audit import services as audit
 from apps.tenancy.services import set_auth_identity, set_current_college
 
 from .forms import LoginForm, TenantPasswordResetForm
-from .services import roles_of
+from .services import has_permission, holds_anywhere, roles_of
 
 
 class TenantLoginView(LoginView):
@@ -62,6 +63,45 @@ class TenantPasswordResetConfirmView(PasswordResetConfirmView):
         return response
 
 
+def _course_rows(user: Any) -> list[dict[str, Any]]:
+    """One row per course the person can see, with the links their rights allow."""
+    rows = []
+    for offering in offerings_visible_to(user):
+        sections = list(sections_visible_to(user).filter(offering=offering).order_by("name"))
+        rows.append(
+            {
+                "offering": offering,
+                "sections": [
+                    {
+                        "section": s,
+                        "may_view": has_permission(user, "reports.view", "section", s.pk),
+                    }
+                    for s in sections
+                ],
+                "may_view": has_permission(user, "reports.view", "offering", offering.pk),
+                "may_note": has_permission(user, "observations.edit", "offering", offering.pk),
+            }
+        )
+    return rows
+
+
 @login_required
 def home(request: HttpRequest) -> HttpResponse:
-    return render(request, "accounts/home.html", {"roles": roles_of(request.user)})
+    user = request.user
+    context = {
+        "roles": roles_of(user),
+        "courses": _course_rows(user),
+        "may_import": holds_anywhere(user, "roster.manage"),
+        "may_marks": any(
+            holds_anywhere(user, p) for p in ("marks.enter_internal", "marks.enter_see")
+        ),
+        "may_methods": holds_anywhere(user, "method.edit"),
+        "may_audit": holds_anywhere(user, "audit.view"),
+        "may_privacy": holds_anywhere(user, "privacy.manage"),
+    }
+    return render(request, "accounts/home.html", context)
+
+
+@login_required
+def help_page(request: HttpRequest) -> HttpResponse:
+    return render(request, "accounts/help.html")

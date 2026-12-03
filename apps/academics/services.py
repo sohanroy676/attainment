@@ -98,3 +98,13 @@ def sections_visible_to(user: Any) -> QuerySet[Section]:
         elif a.scope_type == ScopeType.DEPARTMENT:
             condition |= Q(programme__department_id=a.scope_id)
     return Section.objects.filter(condition)
+
+
+def offerings_visible_to(user: Any) -> QuerySet[CourseOffering]:
+    """Course offerings that have at least one section the user may see, newest term first."""
+    ids = sections_visible_to(user).values("offering_id")
+    return (
+        CourseOffering.objects.filter(pk__in=ids)
+        .select_related("course", "term__academic_year")
+        .order_by("-term__academic_year__start_date", "-term__number", "course__title")
+    )

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Marks - Attainment{% endblock %}
+{% block content %}
+<h1>Marks</h1>
+<p class="lead">Pick a section and an assessment to type marks in, or to fill in an Excel sheet and upload it. Marks are saved per roll number; leave a box empty if the student has no mark yet.</p>
+{% for row in rows %}
+<section class="card">
+  <h2>{{ row.section.offering.course.title }} <small>section {{ row.section.name }} &middot; {{ row.section.programme.name }} &middot; {{ row.section.offering.term }}</small></h2>
+  <table>
+    <thead><tr><th>Assessment</th><th>Status</th><th>What you can do</th></tr></thead>
+    <tbody>
+    {% for e in row.entries %}
+    <tr>
+      <td>{{ e.assessment.name }}</td>
+      <td><span class="badge">{{ e.assessment.get_status_display }}</span>{% if not e.has_paper %} <span class="badge warn">no question paper yet</span>{% endif %}</td>
+      <td class="actions">
+        {% if e.has_paper %}
+        <a class="button" href="{% url 'marks:grid' e.assessment.pk row.section.pk %}">{% if e.can_write %}Enter marks{% else %}View marks{% endif %}</a>
+        {% if e.can_write and not e.see %}
+        <a href="{% url 'marks:template' e.assessment.pk row.section.pk %}">Download Excel sheet</a>
+        <a href="{% url 'marks:import' e.assessment.pk row.section.pk %}">Upload filled sheet</a>
+        {% endif %}
+        {% if e.can_write and e.see %}
+        <a href="{% url 'marks:scripts' e.assessment.pk %}">Match answer scripts to roll numbers</a>
+        <a href="{% url 'marks:see' e.assessment.pk %}">Upload SEE marks</a>
+        {% endif %}
+        {% else %}
+        <span class="muted">Ask the course coordinator to set up the question paper first.</span>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% empty %}
+<p class="empty">There are no marks you can open yet. Marks appear here once you are assigned to a section. Ask your college administrator if you expected to see something.</p>
+{% endfor %}
+{% endblock %}

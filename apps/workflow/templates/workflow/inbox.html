@@ -2,7 +2,7 @@
 {% block title %}My tasks - Attainment{% endblock %}
 {% block content %}
 <h1>My tasks</h1>
-{% if messages %}<ul>{% for message in messages %}<li>{{ message }}</li>{% endfor %}</ul>{% endif %}
+<p class="lead">Things that are waiting for you to act on: marks to submit or accept, and results to review, approve or sign. Click one to open it.</p>
 <ul>
   {% for t in tasks %}
   <li>{% if t.batch_id %}<a href="{% url 'workflow:batch' t.batch_id %}">{{ t.label }}</a>{% else %}<a href="{% url 'workflow:stage' t.offering_id t.programme_id %}">{{ t.label }}</a>{% endif %}</li>

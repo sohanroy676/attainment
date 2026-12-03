@@ -2,7 +2,7 @@
 {% block title %}Methods - Attainment{% endblock %}
 {% block content %}
 <h1>Methods</h1>
-{% if messages %}<ul class="errorlist">{% for message in messages %}<li>{{ message }}</li>{% endfor %}</ul>{% endif %}
+<p class="lead">A method is the set of rules that turns marks into attainment levels. Published versions cannot be changed; to change a rule, make a new version.</p>
 {% for method in methods %}
 <h2>{{ method.name }}</h2>
 <ul>

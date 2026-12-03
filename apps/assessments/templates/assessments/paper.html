@@ -3,7 +3,6 @@
 {% block content %}
 <h1>{{ paper.name }}</h1>
 <p>{{ paper.offering }} - {{ paper.get_behaviour_display }}{% if paper.max_total %}, total {{ paper.max_total }}{% endif %}</p>
-{% if messages %}<ul class="errorlist">{% for message in messages %}<li>{{ message }}</li>{% endfor %}</ul>{% endif %}
 {% if problems %}<h2>Problems with this paper</h2><ul class="errorlist">{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>{% else %}<p>The paper is consistent.</p>{% endif %}
 <table>
   <tr><th>Part</th><th>Question</th><th>Max</th><th>CO</th><th>Choice group</th><th>Pass-mark override</th></tr>

@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Import a roster - Attainment{% endblock %}
 {% block content %}
-<h1>Import a roster</h1>
+<h1>Student lists</h1>
+<p class="lead">A roster is the list of roll numbers and names in one section. Pick a section, then upload an Excel or CSV file. You see a preview before anything is saved.</p>
 {% for section in sections %}
 {% if forloop.first %}<ul>{% endif %}
   <li><a href="{% url 'imports:upload' section.pk %}">{{ section.offering.course.title }} - section {{ section.name }} ({{ section.programme.name }})</a></li>

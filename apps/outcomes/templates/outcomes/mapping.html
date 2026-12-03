@@ -3,7 +3,6 @@
 {% block content %}
 <h1>CO-PO map</h1>
 <p>{{ definition }} for {{ programme }}</p>
-{% if messages %}<ul>{% for message in messages %}<li>{{ message }}</li>{% endfor %}</ul>{% endif %}
 <p>Blank means the CO is not mapped to that outcome. 0 means mapped with strength 0. They are different.</p>
 <form method="post">
   {% csrf_token %}

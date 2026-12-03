@@ -5,6 +5,7 @@ from . import views
 app_name = "marks"
 
 urlpatterns = [
+    path("", views.index, name="index"),
     path("<uuid:assessment_id>/<uuid:section_id>/", views.grid, name="grid"),
     path("<uuid:assessment_id>/<uuid:section_id>/template/", views.template, name="template"),
     path("<uuid:assessment_id>/<uuid:section_id>/import/", views.upload_marks, name="import"),

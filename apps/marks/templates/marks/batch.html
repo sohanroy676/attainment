@@ -3,7 +3,6 @@
 {% block content %}
 <h1>Preview</h1>
 <p>{{ batch.filename }}: <strong>{{ batch.get_status_display }}</strong></p>
-{% if messages %}<ul>{% for message in messages %}<li>{{ message }}</li>{% endfor %}</ul>{% endif %}
 <table>
   <tr><td>Rows understood</td><td>{{ report.rows }}</td></tr>
   {% if report.cells %}<tr><td>Cells</td><td>{{ report.cells }}</td></tr><tr><td>Cells that change</td><td>{{ report.changed }}</td></tr>{% endif %}

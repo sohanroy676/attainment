@@ -93,6 +93,16 @@ def scoped_permission_required(
     return decorator
 
 
+def holds_anywhere(user: Any, permission: str) -> bool:
+    """True if any of the user's roles, at any scope, grants `permission`.
+
+    Used to decide which menu entries to show. The pages themselves still check the scope.
+    """
+    if not getattr(user, "is_authenticated", False) or not user.is_active:
+        return False
+    return any(permission in PERMISSIONS.get(a.role, ()) for a in roles_of(user))
+
+
 def roles_of(user: Any) -> list[RoleAssignment]:
     return list(RoleAssignment.objects.filter(user_id=user.pk).order_by("role", "scope_type"))
 

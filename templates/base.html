@@ -8,16 +8,22 @@
 </head>
 <body>
   <header class="bar">
-    <strong>Attainment</strong>
+    <a class="brand" href="{% url 'home' %}">Attainment</a>
     {% if user.is_authenticated %}
+    <nav aria-label="Main menu">
+      {% for item in menu %}<a href="{{ item.url }}"{% if item.current %} class="current" aria-current="page"{% endif %}>{{ item.label }}</a>{% endfor %}
+    </nav>
     <form method="post" action="{% url 'accounts:logout' %}" class="inline">
       {% csrf_token %}
-      <span>{{ user.username }}</span>
-      <button type="submit">Log out</button>
+      <span class="who">{{ user.username }}</span>
+      <button type="submit" class="plain">Log out</button>
     </form>
     {% endif %}
   </header>
-  <main>
+  <main{% block mainclass %}{% endblock %}>
+    {% if messages %}
+    <ul class="messages">{% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}</ul>
+    {% endif %}
     {% block content %}{% endblock %}
   </main>
 </body>
