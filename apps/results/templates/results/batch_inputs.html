@@ -2,7 +2,6 @@
 {% block title %}Batch targets and indirect values - Attainment{% endblock %}
 {% block content %}
 <h1>Targets and indirect values: {{ batch.programme.name }}, batch {{ batch.name }}</h1>
-{% if messages %}<ul class="errorlist">{% for message in messages %}<li>{{ message }}</li>{% endfor %}</ul>{% endif %}
 <p>Indirect values are <strong>entered, not measured</strong> until surveys exist, and every result says so. Leave a box empty to keep its saved value.</p>
 <form method="post">
   {% csrf_token %}

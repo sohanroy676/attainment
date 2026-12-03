@@ -2,7 +2,6 @@
 {% block title %}Indirect values - Attainment{% endblock %}
 {% block content %}
 <h1>Indirect values: {{ offering.course.title }}</h1>
-{% if messages %}<ul class="errorlist">{% for message in messages %}<li>{{ message }}</li>{% endfor %}</ul>{% endif %}
 <p>Until surveys exist these values are <strong>entered, not measured</strong>, and every result says so. The direct-only result is always shown beside the total.</p>
 <form method="post">
   {% csrf_token %}

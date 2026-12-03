@@ -3,7 +3,6 @@
 {% block content %}
 <h1>Upload a roster</h1>
 <p>{{ section.offering.course.title }}, section {{ section.name }}</p>
-{% if messages %}<ul class="errorlist">{% for message in messages %}<li>{{ message }}</li>{% endfor %}</ul>{% endif %}
 <p>A .csv or .xlsx file whose first row has the columns <strong>roll_no</strong> and <strong>name</strong>. Nothing is saved until you confirm the preview.</p>
 <form method="post" enctype="multipart/form-data">
   {% csrf_token %}

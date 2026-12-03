@@ -1,7 +1,58 @@
 {% extends "base.html" %}
+{% block title %}Home - Attainment{% endblock %}
 {% block content %}
 <h1>Welcome, {{ user.full_name|default:user.username }}</h1>
-<p>You are signed in. <a href="{% url 'workflow:inbox' %}">My tasks</a> | <a href="{% url 'workflow:audit' %}">Audit log</a> (needs the audit right)</p>
+<p class="lead">Attainment works out how well each course outcome (CO) and programme outcome (PO) has been reached, from the marks you enter. You only type marks; the rest is calculated and can be explained. New here? <a href="{% url 'accounts:help' %}">Read the short guide</a>.</p>
+
+<h2>What do you want to do?</h2>
+<div class="cards">
+  <a class="card tile" href="{% url 'workflow:inbox' %}"><strong>My tasks</strong><span>Things waiting for you: marks to submit, results to review, approve or sign.</span></a>
+  {% if may_marks or courses %}
+  <a class="card tile" href="{% url 'marks:index' %}"><strong>Enter or upload marks</strong><span>Type marks for a section, or download an Excel sheet, fill it in and upload it.</span></a>
+  {% endif %}
+  {% if may_import %}
+  <a class="card tile" href="{% url 'imports:choose' %}"><strong>Student lists</strong><span>Upload the list of roll numbers and names for a section from Excel.</span></a>
+  {% endif %}
+  {% if may_methods %}
+  <a class="card tile" href="{% url 'methodology:list' %}"><strong>Calculation methods</strong><span>See or change how levels, targets and weights are worked out.</span></a>
+  {% endif %}
+  {% if may_audit %}
+  <a class="card tile" href="{% url 'workflow:audit' %}"><strong>Audit log</strong><span>Who changed what and when. Nothing here can be edited.</span></a>
+  {% endif %}
+  {% if may_privacy %}
+  <a class="card tile" href="{% url 'privacy:retention' %}"><strong>Privacy and retention</strong><span>Old student records waiting to be anonymised.</span></a>
+  {% endif %}
+  {% if user.is_staff %}
+  <a class="card tile" href="{% url 'admin:index' %}"><strong>College set-up</strong><span>Departments, programmes, courses, sections, users and roles.</span></a>
+  {% endif %}
+</div>
+
+<h2>Your courses</h2>
+{% if courses %}
+<table>
+  <thead><tr><th>Course</th><th>Term</th><th>Sections</th><th>Open</th></tr></thead>
+  <tbody>
+  {% for c in courses %}
+  <tr>
+    <td>{{ c.offering.course.title }}</td>
+    <td>{{ c.offering.term }}</td>
+    <td>{% for s in c.sections %}{% if s.may_view %}<a href="{% url 'results:section' c.offering.pk s.section.pk %}">{{ s.section.name }}</a>{% else %}{{ s.section.name }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+    <td class="actions">
+      {% if c.may_view %}
+      <a class="button" href="{% url 'results:course' c.offering.pk %}">Results</a>
+      <a href="{% url 'reports:course_index' c.offering.pk %}">Reports</a>
+      {% endif %}
+      {% if c.may_view or c.may_note %}<a href="{% url 'quality:offering' c.offering.pk %}">Improvement notes</a>{% endif %}
+      <a href="{% url 'marks:index' %}">Marks</a>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No courses are linked to you yet. Ask your college administrator to assign you to a section.</p>
+{% endif %}
+
 <h2>Your roles</h2>
 <ul>
   {% for assignment in roles %}

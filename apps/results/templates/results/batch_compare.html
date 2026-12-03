@@ -2,7 +2,6 @@
 {% block title %}Batch comparison - Attainment{% endblock %}
 {% block content %}
 <h1>{{ batch.programme.name }}, batch {{ batch.name }}: comparison</h1>
-{% if messages %}<ul>{% for message in messages %}<li>{{ message }}</li>{% endfor %}</ul>{% endif %}
 <p><a href="{% url 'results:batch' batch.pk %}">Batch result page</a>
   {% if can_prepare %}| <a href="{% url 'imports:historic' batch.pk %}">Upload earlier values for this batch</a>{% endif %}</p>
 

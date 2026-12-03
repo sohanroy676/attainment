@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Help - Attainment{% endblock %}
+{% block content %}
+<h1>How Attainment works</h1>
+<p class="lead">Attainment turns exam marks into attainment levels for each course outcome (CO) and programme outcome (PO). Lecturers only enter marks. Everything else is calculated by the rules your college has set, and every number can be explained.</p>
+
+<h2>The words you will see</h2>
+<dl>
+  <dt>CO (course outcome)</dt><dd>What a student should be able to do after one course. Each question part is linked to one CO.</dd>
+  <dt>PO (programme outcome)</dt><dd>What a graduate of the whole programme should be able to do. COs feed into POs through a CO-PO map.</dd>
+  <dt>Attainment level</dt><dd>A score of 1, 2 or 3 for a CO, worked out from the share of students who reached the pass mark. The thresholds come from your college's method.</dd>
+  <dt>Target</dt><dd>The level a course should reach. The result says whether the target was attained.</dd>
+  <dt>Direct and indirect</dt><dd>Direct comes from marks. Indirect comes from surveys. Until surveys are built, the indirect value is typed in by the IQAC coordinator.</dd>
+  <dt>Provisional</dt><dd>A result that is not final yet, for example because some marks are missing. It cannot be approved until the list under it is cleared.</dd>
+  <dt>Blank, 0 and absent</dt><dd>These are three different things. Blank means no mark entered yet. 0 means the student scored zero. Absent means the student did not sit that part.</dd>
+</dl>
+
+<h2>If you are a lecturer</h2>
+<ol>
+  <li>Open <a href="{% url 'marks:index' %}">Marks</a> and pick your section and the assessment.</li>
+  <li>Type the marks in the boxes, or download the Excel sheet, fill it in and upload it. You can also paste a block of marks from Excel straight into the boxes.</li>
+  <li>Press <strong>Save</strong>. Nothing is saved until you do.</li>
+  <li>When the section is complete, submit it from <a href="{% url 'workflow:inbox' %}">My tasks</a>.</li>
+</ol>
+
+<h2>If you coordinate a course or work in IQAC</h2>
+<ol>
+  <li>On <a href="{% url 'home' %}">Home</a>, open your course and check the result and the list of what is still missing.</li>
+  <li>Click any number and choose <strong>Explain</strong> to see how it was worked out.</li>
+  <li>Review, approve and sign in order from <a href="{% url 'workflow:inbox' %}">My tasks</a>. After signing, marks are locked.</li>
+  <li>Download the reports (PDF or Excel) from the course's <strong>Reports</strong> link.</li>
+</ol>
+
+<h2>Uploading an Excel file</h2>
+<ul>
+  <li>Use the sheet you downloaded from the app, so the roll numbers and columns match.</li>
+  <li>Type numbers, not formulas. If a cell holds a formula, save the file in Excel first so its value is stored.</li>
+  <li>If any row has a problem, the whole file is refused and the problem rows are listed. Fix them and upload again. Nothing is half-saved.</li>
+</ul>
+
+<h2>Something looks wrong?</h2>
+<p>Tell your college's IQAC coordinator or administrator. Every change is recorded in the audit log, so it can be traced.</p>
+{% endblock %}
