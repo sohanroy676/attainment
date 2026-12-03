@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Audit log - Attainment{% endblock %}
 {% block content %}
+<p class="crumbs"><a href="{% url 'home' %}">&larr; Home</a></p>
 <h1>Audit log</h1>
+<p class="lead">A permanent record of who changed what and when. Nothing here can be edited or deleted.</p>
 <form method="get">
   <label>Action starts with <input name="action" value="{{ wanted }}"></label>
   <button type="submit">Filter</button>

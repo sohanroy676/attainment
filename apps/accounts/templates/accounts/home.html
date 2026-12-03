@@ -4,6 +4,12 @@
 <h1>Welcome, {{ user.full_name|default:user.username }}</h1>
 <p class="lead">Attainment works out how well each course outcome (CO) and programme outcome (PO) has been reached, from the marks you enter. You only type marks; the rest is calculated and can be explained. New here? <a href="{% url 'accounts:help' %}">Read the short guide</a>.</p>
 
+{% if task_count %}
+<p class="notice"><strong>{{ task_count }} thing{{ task_count|pluralize:"s" }} waiting for you.</strong> <a href="{% url 'workflow:inbox' %}">Open My tasks</a></p>
+{% else %}
+<p class="notice ok">Nothing is waiting for you right now.</p>
+{% endif %}
+
 <h2>What do you want to do?</h2>
 <div class="cards">
   <a class="card tile" href="{% url 'workflow:inbox' %}"><strong>My tasks</strong><span>Things waiting for you: marks to submit, results to review, approve or sign.</span></a>

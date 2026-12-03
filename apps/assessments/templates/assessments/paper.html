@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% block title %}{{ paper.name }} - Attainment{% endblock %}
 {% block content %}
+<p class="crumbs"><a href="{% url 'home' %}">&larr; Home</a></p>
 <h1>{{ paper.name }}</h1>
+<p class="lead">A question paper lists each question part, its maximum marks and the course outcome (CO) it measures. Marks are entered per part.</p>
 <p>{{ paper.offering }} - {{ paper.get_behaviour_display }}{% if paper.max_total %}, total {{ paper.max_total }}{% endif %}</p>
 {% if problems %}<h2>Problems with this paper</h2><ul class="errorlist">{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>{% else %}<p>The paper is consistent.</p>{% endif %}
 <table>

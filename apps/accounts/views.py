@@ -87,8 +87,11 @@ def _course_rows(user: Any) -> list[dict[str, Any]]:
 
 @login_required
 def home(request: HttpRequest) -> HttpResponse:
+    from apps.workflow.services import inbox  # imported here: workflow itself uses accounts
+
     user = request.user
     context = {
+        "task_count": len(inbox(user)),
         "roles": roles_of(user),
         "courses": _course_rows(user),
         "may_import": holds_anywhere(user, "roster.manage"),

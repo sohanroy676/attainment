@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Approval - Attainment{% endblock %}
 {% block content %}
+<p class="crumbs"><a href="{% url 'home' %}">&larr; Home</a></p>
 <h1>{{ offering.course.title }}: approval</h1>
+<p class="lead">A result moves through review, approval and signature. Each step is done by a different person and is recorded. After approval the marks are locked.</p>
 <p>{{ offering.term }} - {{ programme.name }}
   | <a href="{% url 'results:course' offering.pk %}?programme={{ programme.pk }}">Result page</a></p>
 {% if differs %}
