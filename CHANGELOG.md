@@ -5,6 +5,8 @@ Usability round 2. A plain sentence at the top of course and section results ("C
 
 - Friendly 403, 404, failed-form and server-error pages (a way home, no internal detail). The marks start page shows "N of M students complete" per assessment, and the marks grid says which roll numbers still have empty boxes (`marks.completeness`; a number, 0, AB or - counts as filled, only an empty box is missing).
 
+- Audit viewer filters (action, record type, person id, from and to dates; a bad value is named, not ignored silently) and a CSV download of the filtered list (no before/after details, formula-looking cells defused, department-scoped for a HoD, rate-limited, and itself written to the audit log as `audit.exported`).
+
 ## v1.1.0 (unreleased)
 - Dry run of a method (`engine/diff.py`, `results.preview_method`, page `/results/method-preview/<version>/`): run a method version on a course's real marks beside the one in force and list every value that would change, with status changes marked. Nothing is stored. Needs `method.edit` and `reports.view` over the course.
 
