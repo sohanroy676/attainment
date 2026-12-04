@@ -26,7 +26,7 @@ def _next_offering(w):  # type: ignore[no-untyped-def]
 
 
 def _coordinate(w, target) -> None:  # type: ignore[no-untyped-def]
-    """The coordinator of the old offering also coordinates the new one (the right is per offering)."""
+    """The old offering's coordinator also coordinates the new one (the right is per offering)."""
     with college_context(w.college.id):
         assign_role(w.coordinator, Role.COORDINATOR, ScopeType.OFFERING, target.pk)
 
