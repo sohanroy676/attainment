@@ -6,7 +6,7 @@ Writers elsewhere call `record`. Nothing here, or anywhere, updates or deletes a
 import hashlib
 import json
 import uuid
-from datetime import UTC
+from datetime import UTC, timedelta
 from typing import Any
 
 from django.db import connection
@@ -14,7 +14,7 @@ from django.utils import timezone
 
 from apps.tenancy.services import get_current_college_id
 
-from .models import AuditEvent
+from .models import AuditEvent, ChainCheck
 
 
 def _json_safe(value: Any) -> Any:
@@ -96,6 +96,27 @@ def verify_chain() -> bool:
         hash_prev = event.hash
         expected_seq += 1
     return True
+
+
+CHECK_FRESH_FOR = timedelta(hours=36)  # a nightly job missed once is tolerated, twice is not
+
+
+def record_chain_check(intact: bool, events: int) -> ChainCheck:
+    return ChainCheck.objects.create(intact=intact, events=events)
+
+
+def latest_chain_check() -> ChainCheck | None:
+    return ChainCheck.objects.order_by("-checked_at").first()
+
+
+def chain_status() -> str:
+    """`ok`, `broken`, `stale` (the last check is too old to trust) or `never`."""
+    check = latest_chain_check()
+    if check is None:
+        return "never"
+    if not check.intact:
+        return "broken"
+    return "ok" if timezone.now() - check.checked_at <= CHECK_FRESH_FOR else "stale"
 
 
 def client_ip(request: Any) -> str | None:

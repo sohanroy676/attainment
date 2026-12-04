@@ -194,6 +194,8 @@ EMAIL_HOST_USER = env("EMAIL_HOST_USER")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD")
 EMAIL_USE_TLS = bool(EMAIL_HOST)
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "attainment@localhost")
+# Who is told when the nightly audit check finds a broken chain (comma-separated addresses).
+AUDIT_ALERT_EMAILS = [a.strip() for a in env("AUDIT_ALERT_EMAILS").split(",") if a.strip()]
 
 LOGGING = {
     "version": 1,

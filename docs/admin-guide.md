@@ -57,7 +57,8 @@ The `ops` container is the only place the PostgreSQL superuser login appears. It
 ```
 docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile ops run --rm ops python manage.py verify_audit --all
 ```
-- **verify_audit** recomputes each college's audit hash chain. A non-zero exit means a row was altered or removed: treat it as an incident (section 8). Schedule it nightly and send a failure to someone who will read it.
+- **verify_audit** recomputes each college's audit hash chain. A non-zero exit means a row was altered or removed: treat it as an incident (section 8). 
+- **Nightly schedule.** `scripts/ops/nightly_audit.sh` runs `verify_audit --all --record --email`. Add it to the server's cron (the line is in the script's header). `--record` stores each result, and the **Audit log** page then shows "Chain check passed on <date>", "CHAIN BROKEN", or a warning when the last check is more than 36 hours old (the schedule has stopped). `--email` mails the addresses in `AUDIT_ALERT_EMAILS` (comma-separated, set in `.env` with the `EMAIL_*` variables) when a chain is broken. The script also exits with an error in that case, so a cron mailer gives a second alert. Check once, by hand, that the mail arrives.
 - **retention** (section 7).
 
 ## 7. Privacy duties

@@ -54,6 +54,12 @@ services:
       DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD}
       RETENTION_YEARS: ${RETENTION_YEARS:-5}
       RETENTION_NOTICE_DAYS: ${RETENTION_NOTICE_DAYS:-30}
+      AUDIT_ALERT_EMAILS: ${AUDIT_ALERT_EMAILS:-}
+      EMAIL_HOST: ${EMAIL_HOST:-}
+      EMAIL_PORT: ${EMAIL_PORT:-587}
+      EMAIL_HOST_USER: ${EMAIL_HOST_USER:-}
+      EMAIL_HOST_PASSWORD: ${EMAIL_HOST_PASSWORD:-}
+      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-attainment@localhost}
     depends_on:
       db:
         condition: service_healthy
