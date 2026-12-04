@@ -9,6 +9,8 @@
 
 - Nightly audit-chain check: `verify_audit --record --email`, the `scripts/ops/nightly_audit.sh` job, a stored result per college (`audit.ChainCheck`, append-only, with row-level security; migration 0002), a status banner on the audit page (passed, broken, stale, never run) and an email alert to `AUDIT_ALERT_EMAILS` for a broken chain. The ops container now gets the email settings.
 
+- Email reminders (`workflow.reminders`, `send_reminders --all|--college`, `scripts/ops/daily_reminders.sh`): one digest a day to each person with tasks waiting, no marks or student data, opt-out on the account page (the former security page is now "My account"), `SITE_URL` for the link. New user columns `email_reminders`, `reminded_on` (accounts migration 0004). Removes the "email reminders" line from the known limits.
+
 ## v1.0.2 (unreleased)
 Usability round after the first outside review. A role-aware menu on every page; a home page with plain-language actions, the person's courses and a count of tasks waiting; a marks start page (`/marks/`); a help page (`/accounts/help/`); back-links and a one-sentence intro on result, approval, report, paper and audit pages; a new stylesheet; messages shown once from the base template; a link to the downloadable sheet on the marks upload page; the demo-navigation fixes (set-up links, scoped paper page). Added `scripts/ops/upgrade_check.sh`, an update-and-rollback rehearsal that needs no Docker. Gate exceptions as before: golden tests skip, manual-test results are not itemised.
 

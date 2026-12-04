@@ -1,8 +1,9 @@
 {% extends "base.html" %}
-{% block title %}Sign-in security - Attainment{% endblock %}
+{% block title %}My account - Attainment{% endblock %}
 {% block content %}
 <p class="crumbs"><a href="{% url 'home' %}">&larr; Home</a></p>
-<h1>Sign-in security</h1>
+<h1>My account</h1>
+<h2>Sign-in security</h2>
 {% if new_codes %}
 <h2>Two-factor sign-in is on</h2>
 <p class="lead">Save these recovery codes now; they are shown only once. Each works one time if you cannot use your app.</p>
@@ -39,4 +40,12 @@
   <button type="submit">Set up two-factor sign-in</button>
 </form>
 {% endif %}
+<h2>Reminders</h2>
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="reminders">
+  <p><label><input type="checkbox" name="reminders"{% if request.user.email_reminders %} checked{% endif %}> Email me a daily note when something is waiting for me</label></p>
+  {% if not request.user.email %}<p class="lead">You have no email address saved, so none can be sent. Ask your college administrator to add one.</p>{% endif %}
+  <button type="submit">Save</button>
+</form>
 {% endblock %}

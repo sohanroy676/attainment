@@ -61,6 +61,9 @@ Open a **draft** version under **Methods** and press **Change the main settings 
 ## 8c. Two-factor sign-in (everyone, optional)
 Click your user name at the top right to open **Sign-in security**. Press **Set up two-factor sign-in**, add Attainment to an authenticator app on your phone with the setup key shown, and type the 6-digit code the app shows. Save the eight recovery codes: they are shown once and each works one time if you lose your phone. From then on, after your password you are asked for a code. Five wrong codes block the code step for 15 minutes. To turn it off you need your password and a code. If you are locked out and have no recovery code, there is no reset button yet: ask the person who runs the server to clear it (a known limit).
 
+## 8d. Reminder emails
+If your college has set up email and your address is saved, you get at most one short email a day listing what is waiting for you. It holds no marks or student details. To stop it, click your user name at the top right and untick the reminder box under **Reminders**.
+
 ## 9. What you cannot do (by design)
 - See another college's data, or another section's marks if you only teach yours.
 - Type a calculated number (level, count, percentage).
