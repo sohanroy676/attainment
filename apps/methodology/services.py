@@ -3,9 +3,11 @@
 import hashlib
 import json
 import uuid
+from collections.abc import Mapping
 from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -92,6 +94,92 @@ def update_draft(
         "updated", version, actor_id=_actor(actor), before=before, after=audit.snapshot(version)
     )
     return version
+
+
+def _wizard_number(label: str, raw: str, low: Decimal, high: Decimal) -> Decimal:
+    """A plain number from a form field, inside its range; the error names the field."""
+    try:
+        value = Decimal(raw.strip())
+    except ArithmeticError:
+        raise ValidationError(f"{label}: enter a number.") from None
+    if not value.is_finite() or not low <= value <= high:
+        raise ValidationError(f"{label}: enter a number from {low} to {high}.")
+    return value
+
+
+def _plain(value: Decimal) -> int | Decimal:
+    return int(value) if value == value.to_integral_value() else value
+
+
+def _shown(value: object) -> str:
+    return format(Decimal(str(value)).normalize(), "f")
+
+
+def wizard_settings(config_text: str) -> dict[str, Any]:
+    """The settings the wizard offers, read from a configuration (as display text)."""
+    raw = json.loads(config_text)
+    return {
+        "bands": [
+            {"level": b.get("label") or b["level"], "min_pct": _shown(b["min_pct"])}
+            for b in raw.get("levels", {}).get("bands", [])
+        ],
+        "pass_pct": {
+            key: _shown(tool["pass_pct"])
+            for key, tool in raw.get("tools", {}).items()
+            if "pass_pct" in tool
+        },
+        "direct": {key: _shown(w) for key, w in raw.get("direct", {}).items()},
+        "final": {
+            key: _shown(raw["final"][key])
+            for key in ("direct", "indirect")
+            if key in raw.get("final", {})
+        },
+        "precision": {
+            "mode": raw.get("precision", {}).get("default", {}).get("mode", "truncate"),
+            "places": str(raw.get("precision", {}).get("default", {}).get("places", 2)),
+        },
+    }
+
+
+def apply_wizard(config_text: str, values: Mapping[str, str]) -> str:
+    """The configuration with the wizard's fields applied; fields it does not offer are ignored.
+
+    Field names: `band_<n>_min_pct`, `pass_<tool>`, `direct_<key>`, `final_direct`,
+    `final_indirect`, `rounding_mode`, `rounding_places`. Only the named values change; the
+    result must still pass `parse_config` (weights adding up and so on) before it is saved.
+    """
+    raw = json.loads(config_text, parse_float=Decimal)
+    zero, hundred, one = Decimal(0), Decimal(100), Decimal(1)
+    for index, band in enumerate(raw.get("levels", {}).get("bands", [])):
+        if (field := f"band_{index}_min_pct") in values:
+            label = f"Lower limit of band {index + 1}"
+            band["min_pct"] = _plain(_wizard_number(label, values[field], zero, hundred))
+    for key, tool in raw.get("tools", {}).items():
+        if "pass_pct" in tool and f"pass_{key}" in values:
+            tool["pass_pct"] = _plain(
+                _wizard_number(f"Pass mark for {key}", values[f"pass_{key}"], zero, hundred)
+            )
+    for key in raw.get("direct", {}):
+        if f"direct_{key}" in values:
+            raw["direct"][key] = _plain(
+                _wizard_number(f"Weight of {key}", values[f"direct_{key}"], zero, one)
+            )
+    for key in ("direct", "indirect"):
+        if f"final_{key}" in values and key in raw.get("final", {}):
+            raw["final"][key] = _plain(
+                _wizard_number(f"Final weight of {key}", values[f"final_{key}"], zero, one)
+            )
+    rule = raw.setdefault("precision", {}).setdefault("default", {})
+    if "rounding_mode" in values:
+        if values["rounding_mode"] not in ("round", "truncate"):
+            raise ValidationError("Rounding: choose round or truncate.")
+        rule["mode"] = values["rounding_mode"]
+    if "rounding_places" in values:
+        places = _wizard_number("Decimal places", values["rounding_places"], zero, Decimal(10))
+        if places != places.to_integral_value():
+            raise ValidationError("Decimal places: enter a whole number from 0 to 10.")
+        rule["places"] = int(places)
+    return json.dumps(raw, indent=2, default=float)
 
 
 def new_draft_from(version: MethodVersion, actor: User | None = None) -> MethodVersion:

@@ -1,6 +1,7 @@
 """Method screens: list, create from a template, edit a draft, activate, copy to a new draft."""
 
 import uuid
+from collections.abc import Mapping
 from datetime import date
 
 from django.contrib.auth.decorators import login_required
@@ -88,3 +89,43 @@ def version_page(request: HttpRequest, version_id: uuid.UUID) -> HttpResponse:
             "editable": version.status == MethodVersion.Status.DRAFT,
         },
     )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def wizard_page(request: HttpRequest, version_id: uuid.UUID) -> HttpResponse:
+    """Edit a draft's key settings as plain fields; the JSON stays available on the version page."""
+    _require(request, "method.edit")
+    version = get_object_or_404(
+        MethodVersion.objects.select_related("method"),
+        pk=version_id,
+        status=MethodVersion.Status.DRAFT,
+    )
+    if request.method == "POST":
+        try:
+            text = services.apply_wizard(version.config_text, request.POST)
+            services.update_draft(version, text, actor=request.user)
+        except ValidationError as error:
+            _errors(request, error)
+            settings = services.wizard_settings(version.config_text)
+            _overlay(settings, request.POST)
+        else:
+            add_message(request, constants.SUCCESS, "The draft was saved and is valid.")
+            return redirect("methodology:version", version_id=version.pk)
+    else:
+        settings = services.wizard_settings(version.config_text)
+    return render(request, "methodology/wizard.html", {"version": version, "s": settings})
+
+
+def _overlay(settings: dict[str, object], posted: Mapping[str, str]) -> None:
+    """Keep what the person typed when a value was refused, so nothing has to be retyped."""
+    for index, band in enumerate(settings["bands"]):  # type: ignore[attr-defined]
+        band["min_pct"] = posted.get(f"band_{index}_min_pct", band["min_pct"])
+    for group, prefix in (("pass_pct", "pass_"), ("direct", "direct_")):
+        for key in settings[group]:  # type: ignore[attr-defined]
+            settings[group][key] = posted.get(prefix + key, settings[group][key])  # type: ignore[index]
+    for key in settings["final"]:  # type: ignore[attr-defined]
+        settings["final"][key] = posted.get(f"final_{key}", settings["final"][key])  # type: ignore[index]
+    precision = settings["precision"]
+    precision["mode"] = posted.get("rounding_mode", precision["mode"])  # type: ignore[index]
+    precision["places"] = posted.get("rounding_places", precision["places"])  # type: ignore[index]
