@@ -35,3 +35,4 @@ What this version does not do, or does with a caveat. Items marked (owner) wait 
 - Anonymising replaces the name and identifiers. Marks, enrolments and signed results stay, so a person who knows a student's marks could still recognise them; this is the trade-off for reproducible results.
 - Parsed uploads and stored files are removed by sections whose batch is past retention, not student by student.
 - The retention period and the notice wording must be agreed with the college (owner).
+- Two-factor sign-in has no administrator reset: a person who loses both the phone and the recovery codes needs the server's operator to clear the columns (`totp_*` on the user table). It is optional; no role is forced to use it yet.

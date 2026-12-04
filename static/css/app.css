@@ -16,7 +16,7 @@ h2 small { font-weight: 400; color: var(--muted); font-size: .85rem; }
 .bar nav a:hover { background: rgba(255,255,255,.15); }
 .bar nav a.current { background: rgba(255,255,255,.25); font-weight: 600; }
 .bar .inline { display: flex; gap: .75rem; align-items: center; margin: 0; }
-.bar .who { opacity: .85; font-size: .9rem; }
+.bar .who { opacity: .85; font-size: .9rem; color: inherit; text-decoration: underline; }
 main { max-width: 68rem; margin: 1.5rem auto 3rem; padding: 0 1rem; }
 main.narrow { max-width: 28rem; }
 .lead { color: var(--muted); max-width: 46rem; margin: 0 0 1rem; }

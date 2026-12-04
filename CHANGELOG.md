@@ -5,6 +5,8 @@
 
 - Method wizard (`methodology.wizard_settings`, `apply_wizard`, page `/methods/version/<id>/wizard/`): plain fields for level limits, pass marks, tool weights, final weights and rounding on a draft. Values are range-checked, then the full method check runs before saving. Needs `method.edit`; published versions have no wizard.
 
+- Two-factor sign-in, optional per person (`apps/accounts/totp.py`, `twofactor.py`, pages `/accounts/two-factor/` and `/accounts/security/`): authenticator-app codes (RFC 6238, no new package; the RFC vectors are tests), a used code cannot be reused, eight single-use recovery codes, five wrong codes lock the code step for 15 minutes, turning off needs password and code. Secret and recovery hashes are kept out of the audit log; enable, failure, recovery use and disable are audited. New columns on the user table (migration 0003). Not yet: making it compulsory for some roles, an administrator reset button.
+
 ## v1.0.2 (unreleased)
 Usability round after the first outside review. A role-aware menu on every page; a home page with plain-language actions, the person's courses and a count of tasks waiting; a marks start page (`/marks/`); a help page (`/accounts/help/`); back-links and a one-sentence intro on result, approval, report, paper and audit pages; a new stylesheet; messages shown once from the base template; a link to the downloadable sheet on the marks upload page; the demo-navigation fixes (set-up links, scoped paper page). Added `scripts/ops/upgrade_check.sh`, an update-and-rollback rehearsal that needs no Docker. Gate exceptions as before: golden tests skip, manual-test results are not itemised.
 
