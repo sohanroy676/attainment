@@ -9,6 +9,7 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
 
+from apps.academics.models import CourseOffering
 from apps.accounts.services import has_permission
 
 from . import services
@@ -58,4 +59,36 @@ def paper_page(request: HttpRequest, assessment_id: uuid.UUID) -> HttpResponse:
             "can_edit": can_edit,
             "can_decide": can_decide,
         },
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def copy_papers(request: HttpRequest, offering_id: uuid.UUID) -> HttpResponse:
+    """Copy question papers from an earlier offering of the same course, for example last year's."""
+    offering = get_object_or_404(CourseOffering.objects.select_related("course"), pk=offering_id)
+    if not has_permission(request.user, "paper.edit", "offering", offering.pk):
+        raise PermissionDenied
+    if request.method == "POST":
+        chosen = request.POST.getlist("paper")
+        if not chosen:
+            add_message(request, constants.ERROR, "Choose at least one paper to copy.")
+        else:
+            try:
+                copies = services.copy_chosen_papers(offering, chosen, actor=request.user)
+            except ValidationError as error:
+                for message in error.messages:
+                    add_message(request, constants.ERROR, message)
+            else:
+                add_message(
+                    request,
+                    constants.SUCCESS,
+                    f"Copied {len(copies)} paper{'s' if len(copies) != 1 else ''}. "
+                    "Check them, then they are ready for marks.",
+                )
+                return redirect("results:course", offering_id=offering.pk)
+    return render(
+        request,
+        "assessments/copy.html",
+        {"offering": offering, "papers": services.copyable_papers(offering)},
     )

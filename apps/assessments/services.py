@@ -289,6 +289,37 @@ def copy_paper(
     )  # fmt: skip
 
 
+def copyable_papers(target: CourseOffering) -> list[Assessment]:
+    """Papers of other offerings of the same course that the target does not have yet (by tool),
+    newest term first."""
+    have = set(target.assessments.values_list("tool", flat=True))
+    return list(
+        Assessment.objects.filter(offering__course=target.course)
+        .exclude(offering=target)
+        .exclude(tool__in=have)
+        .select_related("offering__term__academic_year")
+        .order_by("-offering__term__academic_year__start_date", "-offering__term__number", "tool")
+    )
+
+
+def copy_chosen_papers(
+    target: CourseOffering, paper_ids: list[str], actor: User | None = None
+) -> list[Assessment]:
+    """Copy the chosen papers into the target offering, all or nothing. Only papers from
+    `copyable_papers` can be chosen, and at most one per tool."""
+    allowed = {str(p.pk): p for p in copyable_papers(target)}
+    chosen: list[Assessment] = []
+    for pid in paper_ids:
+        if pid not in allowed:
+            raise ValidationError("One of the chosen papers cannot be copied here.")
+        chosen.append(allowed[pid])
+    tools = [p.tool for p in chosen]
+    if len(set(tools)) != len(tools):
+        raise ValidationError("Choose only one paper for each assessment (for example one INT1).")
+    with transaction.atomic():
+        return [copy_paper(p, target, actor=actor) for p in chosen]
+
+
 def import_engine_paper(
     offering: CourseOffering,
     tool: str,
