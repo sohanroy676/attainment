@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Gaps - Attainment{% endblock %}
 {% block content %}
+<p class="crumbs"><a href="{% url 'home' %}">&larr; Home</a></p>
 <h1>{{ offering.course.title }}: gaps</h1>
+<p class="lead">Outcomes that are below target, and the question parts where students did worst. Use this to decide what to improve.</p>
 <p>{{ offering.term }} - {{ programme.name }}
   | <a href="{% url 'results:course' offering.pk %}?programme={{ programme.pk }}">Result page</a></p>
 {% if gaps %}

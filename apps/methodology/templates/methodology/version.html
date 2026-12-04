@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ version }} - Attainment{% endblock %}
 {% block content %}
+<p class="crumbs"><a href="{% url 'home' %}">&larr; Home</a></p>
 <h1>{{ version.method.name }}, version {{ version.number }}</h1>
 <p>Status: <strong>{{ version.get_status_display }}</strong>{% if version.effective_from %}, effective from {{ version.effective_from }}{% endif %}{% if version.effective_to %} to {{ version.effective_to }}{% endif %}</p>
 {% if version.content_hash %}<p>Content hash: <code>{{ version.content_hash }}</code></p>{% endif %}

@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% block title %}Batch result - Attainment{% endblock %}
 {% block content %}
+<p class="crumbs"><a href="{% url 'home' %}">&larr; Home</a></p>
 <h1>{{ batch.programme.name }}, batch {{ batch.name }}</h1>
+<p class="lead">The outcome results for a whole batch of students, combined from the signed result of each course.</p>
 <p><a href="{% url 'workflow:batch' batch.pk %}">Approval status</a> | <a href="{% url 'results:batch_compare' batch.pk %}">Compare with earlier batches and old workbooks</a> | <a href="{% url 'results:batch_gaps' batch.pk %}">Outcomes below target</a> | <a href="{% url 'reports:batch_index' batch.pk %}">Reports</a>
 {% if can_prepare %} | <a href="{% url 'results:batch_inputs' batch.pk %}">Targets and indirect values</a>{% endif %}</p>
 {% if p %}

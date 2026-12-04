@@ -54,3 +54,6 @@ td.actions > * { margin: .15rem .9rem .15rem 0; vertical-align: middle; }
 dt { font-weight: 600; margin-top: .75rem; }
 dd { margin: .1rem 0 0 0; color: var(--muted); }
 @media (max-width: 40rem) { .bar { padding: .5rem 1rem; } th, td { padding: .4rem .5rem; } table { display: block; overflow-x: auto; } }
+.crumbs { margin: 0 0 .25rem; font-size: .9rem; }
+.notice { padding: .6rem .9rem; border-radius: .4rem; background: #fff7e0; border: 1px solid #e6cd8f; color: var(--warn); }
+.notice.ok { background: #eaf7ef; border-color: #9bd1b0; color: var(--ok); }

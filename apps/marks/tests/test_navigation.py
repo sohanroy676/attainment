@@ -99,3 +99,19 @@ def test_the_help_page_needs_a_login_and_a_message_shows_exactly_once(
     url = f"/marks/{env.internal.pk}/{env.s.section_a.pk}/"
     posted = client.post(url, {f"cell:{env.enrolments_a[0].pk}:1a": "3"}, follow=True)
     assert posted.content.decode().count("Saved 1 marks.") == 1
+
+
+def test_the_home_page_says_whether_anything_is_waiting_and_pages_link_back(
+    committed_db: None,
+) -> None:
+    env = make_env()
+    lecturer = _login("a.lecturer_a")
+    assert "Nothing is waiting for you right now" in lecturer.get("/").content.decode()
+    # Marks entered: the section is ready to submit, so a task appears.
+    url = f"/marks/{env.internal.pk}/{env.s.section_a.pk}/"
+    lecturer.post(url, {f"cell:{env.enrolments_a[0].pk}:1a": "3"})
+    page = lecturer.get("/").content.decode()
+    assert "waiting for you" in page and "Nothing is waiting" not in page
+    section = lecturer.get(f"/results/{env.s.offering.pk}/section/{env.s.section_a.pk}/")
+    assert section.status_code == 200
+    assert 'class="crumbs"' in section.content.decode()  # a way back to the home page
