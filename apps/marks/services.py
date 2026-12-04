@@ -1,11 +1,12 @@
 """Marks' public interface: save cells safely, read history, hand marks to the engine."""
 
 import uuid
+from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
-from django.db.models import QuerySet
+from django.db.models import Count, QuerySet
 from django.utils import timezone
 
 from apps.academics.models import Section
@@ -14,6 +15,7 @@ from apps.accounts.services import has_permission
 from apps.assessments.models import Assessment, QuestionPart
 from apps.audit import services as audit
 from apps.roster.models import Enrolment
+from apps.roster.services import current_identifiers
 from engine.model import AssessmentInput, Cell, Part
 
 from .models import MarkCell, MarkChange, MarkSheetRow
@@ -226,6 +228,45 @@ def started_rows(assessment: Assessment, section: Section) -> int:
         MarkSheetRow.objects.filter(assessment=assessment, enrolment__section=section)
         .exclude(status=MarkSheetRow.Status.NOT_STARTED)
         .count()
+    )
+
+
+MAX_ROLLS_LISTED = 15
+
+
+@dataclass
+class Completeness:
+    students: int
+    complete: int
+    incomplete: int
+    missing_cells: int
+    missing_rolls: list[str]  # the first few roll numbers with something missing
+
+
+def completeness(assessment: Assessment, section: Section) -> Completeness:
+    """How much of a sheet is filled. A cell counts as filled once it holds a number (0 too),
+    absent, not attempted or any other state; only blank or no cell at all is missing."""
+    parts = assessment.parts.count()
+    enrolments = list(Enrolment.objects.filter(section=section, status=Enrolment.Status.ENROLLED))
+    filled: dict[uuid.UUID, int] = dict(
+        MarkCell.objects.filter(
+            row__assessment=assessment,
+            row__enrolment__section=section,
+            row__attempt=MarkSheetRow.Attempt.REGULAR,
+        )
+        .exclude(state=MarkCell.State.BLANK)
+        .values_list("row__enrolment_id")
+        .annotate(n=Count("id"))
+    )
+    short = [e for e in enrolments if filled.get(e.pk, 0) < parts]
+    rolls = current_identifiers([e.student_id for e in short], section=section)
+    names = sorted((rolls.get(e.student_id) or "-" for e in short), key=lambda r: (len(r), r))
+    return Completeness(
+        students=len(enrolments),
+        complete=len(enrolments) - len(short),
+        incomplete=len(short),
+        missing_cells=sum(parts - filled.get(e.pk, 0) for e in short),
+        missing_rolls=names[:MAX_ROLLS_LISTED],
     )
 
 

@@ -3,6 +3,8 @@
 ## v1.1.1 (unreleased)
 Usability round 2. A plain sentence at the top of course and section results ("Course attainment 2.92 against a target of 2.2: attained", plus the weakest course outcome) and a collapsible "How to read these tables"; a "Getting started" box on the home page; a skip link, a focusable main area and announced messages for keyboard and screen-reader users. Checked by hand at phone width (375 px): home, marks start, marks grid, help and account pages have no sideways page scroll.
 
+- Friendly 403, 404, failed-form and server-error pages (a way home, no internal detail). The marks start page shows "N of M students complete" per assessment, and the marks grid says which roll numbers still have empty boxes (`marks.completeness`; a number, 0, AB or - counts as filled, only an empty box is missing).
+
 ## v1.1.0 (unreleased)
 - Dry run of a method (`engine/diff.py`, `results.preview_method`, page `/results/method-preview/<version>/`): run a method version on a course's real marks beside the one in force and list every value that would change, with status changes marked. Nothing is stored. Needs `method.edit` and `reports.view` over the course.
 
