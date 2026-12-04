@@ -15,7 +15,7 @@ from typing import Any
 import pytest
 from django.urls import URLPattern, URLResolver, get_resolver
 
-from apps.academics.models import Batch, CourseOffering, Programme, Section
+from apps.academics.models import Batch, Course, CourseOffering, Programme, Section
 from apps.accounts.models import Role
 from apps.accounts.services import assign_role
 from apps.accounts.tests.helpers import make_user
@@ -37,6 +37,7 @@ pytestmark = [pytest.mark.isolation, pytest.mark.integration]
 SKIPPED_PREFIXES = ("admin/", "static/")
 ID_MODELS: dict[str, Any] = {
     "offering_id": CourseOffering,
+    "course_id": Course,
     "batch_id": Batch,
     "section_id": Section,
     "assessment_id": Assessment,

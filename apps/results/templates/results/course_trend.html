@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Course over the years - Attainment{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{% url 'home' %}">&larr; Home</a></p>
+<h1>{{ course.title }}: over the years</h1>
+<p class="lead">The same course in each term it was taught. A signed result is used where there is one; otherwise the newest calculated result, marked as such.</p>
+{% if programmes|length > 1 %}
+<p>Programme: {% for p in programmes %}{% if p.pk == programme.pk %}<strong>{{ p.name }}</strong>{% else %}<a href="?programme={{ p.pk }}">{{ p.name }}</a>{% endif %}{% if not forloop.last %} | {% endif %}{% endfor %}</p>
+{% elif programme %}<p>Programme: {{ programme.name }}</p>{% endif %}
+{% if points %}
+<table>
+  <thead>
+    <tr><th scope="col">Item</th>{% for pt in points %}<th scope="col"><a href="{% url 'results:course' pt.offering.pk %}?programme={{ programme.pk }}">{{ pt.offering.term }}</a></th>{% endfor %}</tr>
+    <tr><th scope="row">Status</th>{% for pt in points %}<td>{% if pt.source == "signed" %}Signed{% elif pt.source == "none" %}No result yet{% elif pt.source == "provisional" %}Provisional{% else %}Calculated, not signed{% endif %}</td>{% endfor %}</tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Course</th>{% for pt in points %}<td>{{ pt.course|default:"-" }}</td>{% endfor %}</tr>
+    {% for code, values in rows %}<tr><th scope="row">{{ code }}</th>{% for v in values %}<td>{{ v|default:"-" }}</td>{% endfor %}</tr>{% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>This course has no terms for this programme yet.</p>
+{% endif %}
+{% endblock %}
