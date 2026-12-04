@@ -1,5 +1,8 @@
 # Changelog
 
+## v1.0.2 (unreleased)
+Usability round after the first outside review. A role-aware menu on every page; a home page with plain-language actions, the person's courses and a count of tasks waiting; a marks start page (`/marks/`); a help page (`/accounts/help/`); back-links and a one-sentence intro on result, approval, report, paper and audit pages; a new stylesheet; messages shown once from the base template; a link to the downloadable sheet on the marks upload page; the demo-navigation fixes (set-up links, scoped paper page). Added `scripts/ops/upgrade_check.sh`, an update-and-rollback rehearsal that needs no Docker. Gate exceptions as before: golden tests skip, manual-test results are not itemised.
+
 ## v1.0.1 (2026-11-18)
 v1.0.0 plus the items carried over from earlier versions: batch prepare/approve/sign tasks in the inbox; the HoD reads the audit events of their own department; result pages mark overridden pass marks and show a target proposal (display only); observations and plans can be edited (audited before and after); pasting a block from Excel into the marks grid (small script, browser tests); CI installs the browser for the end-to-end tests; the three GitHub Actions bumps from Dependabot. Same release-gate exceptions as v1.0.0: no manual tests by anyone but the author, golden tests skip (DS-A and DS-B absent), update-rollback cycle untested.
 
