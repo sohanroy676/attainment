@@ -57,3 +57,17 @@ dd { margin: .1rem 0 0 0; color: var(--muted); }
 .crumbs { margin: 0 0 .25rem; font-size: .9rem; }
 .notice { padding: .6rem .9rem; border-radius: .4rem; background: #fff7e0; border: 1px solid #e6cd8f; color: var(--warn); }
 .notice.ok { background: #eaf7ef; border-color: #9bd1b0; color: var(--ok); }
+
+/* plain summary at the top of a result page; the words carry the meaning, the colour only helps */
+.summary { padding: .75rem 1rem; border-radius: .5rem; border: 1px solid var(--line); background: var(--card); margin: 1rem 0; }
+.summary.ok { border-color: #9bd1b0; background: #eaf7ef; }
+.summary.short { border-color: #e0a6a6; background: #fbeeee; }
+.summary p { margin: .25rem 0; }
+.summary .big { font-size: 1.15rem; }
+.howto { margin: .5rem 0 1rem; }
+.howto summary { cursor: pointer; color: var(--accent); }
+
+/* keyboard users: a link past the menu, and a visible place for the focus after it */
+.skip { position: absolute; left: -999px; top: 0; background: #fff; color: var(--ink); padding: .5rem 1rem; z-index: 10; }
+.skip:focus { left: .5rem; top: .5rem; }
+main:focus { outline: none; }

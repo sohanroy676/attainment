@@ -3,6 +3,22 @@
   {% if p.checklist %}<ul>{% for item in p.checklist %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
 </div>
 {% endif %}
+{% if p.course_text != "-" %}
+<div class="summary {% if p.attained %}ok{% elif p.attained == False %}short{% endif %}">
+  <p class="big">{{ what|default:"Course" }} attainment <strong>{{ p.course_text }}</strong>{% if p.target %} against a target of {{ p.target }}:
+    {% if p.attained %}<strong>attained</strong>{% else %}<strong>not attained</strong>{% endif %}{% endif %}</p>
+  {% if p.lowest_co %}<p>The weakest course outcome is {{ p.lowest_co }}.</p>{% endif %}
+  {% if not p.complete %}<p>This is a provisional result: see the list above of what is still missing.</p>{% endif %}
+</div>
+<details class="howto"><summary>How to read these tables</summary>
+  <ul>
+    <li><strong>CO</strong> is a course outcome. Each tool (an internal test, the semester exam and so on) gives a percentage of students who passed the questions linked to that CO, and a level (3, 2 or 1) from that percentage.</li>
+    <li><strong>Direct</strong> combines the tools by their weights. <strong>Indirect</strong> is a value entered by IQAC, not measured here. <strong>Final</strong> combines the two.</li>
+    <li>The course value is the average of the final course outcomes. It is compared with the target.</li>
+    <li>Click any number to see exactly how it was worked out.</li>
+  </ul>
+</details>
+{% endif %}
 {% for table in p.tables %}
 <h2>{{ table.title }}</h2>
 <table>
