@@ -388,3 +388,30 @@ def method_preview(request: HttpRequest, version_id: uuid.UUID) -> HttpResponse:
             "preview": preview,
         },
     )
+
+
+@login_required
+def course_compare_page(request: HttpRequest, offering_id: uuid.UUID) -> HttpResponse:
+    """A course's computed CO and course values beside the ones typed in its old workbook."""
+    offering = get_object_or_404(
+        CourseOffering.objects.select_related("course", "term"), pk=offering_id
+    )
+    if not _may_view_course(request, offering):
+        raise PermissionDenied
+    programme = _programme(request, offering)
+    if programme is None:
+        return render(
+            request,
+            "results/choose.html",
+            {"offering": offering, "programmes": services.programmes_of(offering)},
+        )
+    return render(
+        request,
+        "results/course_compare.html",
+        {
+            "offering": offering,
+            "programme": programme,
+            "side_by_side": services.compare_course_with_imported(offering, programme),
+            "can_upload": has_permission(request.user, "batch.prepare", "programme", programme.pk),
+        },
+    )

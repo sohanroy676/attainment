@@ -165,3 +165,29 @@ class HistoricResult(TenantRecord):
         constraints = [
             models.UniqueConstraint(fields=["batch", "kind", "key"], name="historic_unique")
         ]
+
+
+class CourseHistoric(TenantRecord):
+    """A CO or course value typed in a course's old workbook, kept to compare with the computed
+    one (design 8.13, course level). Never used in a calculation. The uploaded file is `source`."""
+
+    class Kind(models.TextChoices):
+        CO_DIRECT = "co_direct", "Direct CO"
+        CO_FINAL = "co_final", "Final CO"
+        COURSE = "course", "Course"
+
+    offering = models.ForeignKey(CourseOffering, on_delete=models.CASCADE, related_name="+")
+    programme = models.ForeignKey(Programme, on_delete=models.CASCADE, related_name="+")
+    kind = models.CharField(max_length=10, choices=Kind.choices)
+    key = models.CharField(max_length=10)  # CO1, or "course"
+    value = models.CharField(max_length=40)  # exact decimal text, as in the file
+    source = models.ForeignKey(
+        "imports.ImportBatch", null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["offering", "programme", "kind", "key"], name="course_historic_unique"
+            )
+        ]

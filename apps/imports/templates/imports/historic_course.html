@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Upload old workbook values - Attainment{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{% url 'results:course_compare' offering.pk %}?programme={{ programme.pk }}">&larr; Compare with the old workbook</a></p>
+<h1>Upload the old workbook's values</h1>
+<p>{{ offering.course.title }} - {{ programme.name }}</p>
+<p>A .csv or .xlsx file whose first row is <strong>Outcome</strong> followed by <strong>Direct</strong> and/or <strong>Final</strong>.
+  Each row is one course outcome (for example CO1) and its value from the old workbook. A row named <strong>Course</strong> carries the course value in the Final column. The file is checked completely before anything is saved, and it is kept as the source of these values. A new upload replaces the earlier values of the same column.</p>
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <input type="hidden" name="programme" value="{{ programme.pk }}">
+  <p><label for="file">File</label><input id="file" type="file" name="file" accept=".csv,.xlsx"></p>
+  <button type="submit">Upload</button>
+</form>
+{% endblock %}

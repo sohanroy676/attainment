@@ -64,6 +64,9 @@ Click your user name at the top right to open **Sign-in security**. Press **Set 
 ## 8d. Reminder emails
 If your college has set up email and your address is saved, you get at most one short email a day listing what is waiting for you. It holds no marks or student details. To stop it, click your user name at the top right and untick the reminder box under **Reminders**.
 
+## 8e. Comparing a course with its old workbook (IQAC)
+On a course's result page press **Compare with the old workbook**. IQAC can upload a .csv or .xlsx file whose first row is `Outcome`, then `Direct` and/or `Final`, with one row per CO (CO1, CO2 ...) and a row `Course` with the course value in the Final column. The page then lists each value calculated here beside the old one, marks the rows that differ at the precision the method shows, and shows the difference. The file is checked completely before anything is saved and is kept as the source; a new upload replaces the same columns. The old values are never used in any calculation.
+
 ## 9. What you cannot do (by design)
 - See another college's data, or another section's marks if you only teach yours.
 - Type a calculated number (level, count, percentage).

@@ -46,6 +46,7 @@ from .models import (
     BatchIndirect,
     BatchRun,
     CalculationRun,
+    CourseHistoric,
     HistoricResult,
     IndirectValue,
     ResultValue,
@@ -835,6 +836,88 @@ def compare_with_imported(batch: Batch) -> list[SideBySideRow]:
                     str(HistoricResult.Kind(kind).label),
                     shown(result.computed),
                     "-" if result.imported is None else decimal_text(result.imported) or "-",
+                    "-" if result.difference is None else decimal_text(result.difference) or "0",
+                    result.differs,
+                    result.note,
+                )  # fmt: skip
+            )
+    return rows
+
+
+def store_course_historic(
+    offering: CourseOffering,
+    programme: Programme,
+    values: dict[tuple[str, str], Decimal],
+    source: Any,
+    actor: User | None = None,
+) -> int:
+    """Store the CO and course values typed in a course's old workbook: (kind, key) -> value.
+
+    The values of the kinds in `values` are replaced as a whole (the audit log keeps the old
+    ones). Returns how many values were stored.
+    """
+    for kind, _key in values:
+        if kind not in CourseHistoric.Kind.values:
+            raise ValidationError(f"{kind} is not a kind of old-workbook value.")
+    for (_kind, key), value in values.items():
+        if not 0 <= value <= 10:
+            raise ValidationError(f"{key}: the value {value} must be between 0 and 10.")
+    kinds = {kind for kind, _key in values}
+    actor_id = None if actor is None else actor.pk
+    with transaction.atomic():
+        for old in CourseHistoric.objects.filter(
+            offering=offering, programme=programme, kind__in=kinds
+        ):
+            audit.record_model(
+                "deleted", old, actor_id=actor_id, before=audit.snapshot(old),
+                reason="replaced by a new upload",
+            )  # fmt: skip
+            old.delete()
+        for (kind, key), value in sorted(values.items()):
+            row = CourseHistoric.objects.create(
+                offering=offering, programme=programme, kind=kind, key=key,
+                value=decimal_text(value) or "", source=source,
+            )  # fmt: skip
+            audit.record_model("created", row, actor_id=actor_id, after=audit.snapshot(row))
+    return len(values)
+
+
+def compare_course_with_imported(
+    offering: CourseOffering, programme: Programme
+) -> list[SideBySideRow]:
+    """The newest computed CO and course values against the ones typed in the old workbook.
+
+    A row differs when the two values differ at the method's display precision for that level.
+    """
+    run = latest_run(offering, programme)
+    if run is None or run.method_version is None:
+        return []
+    config = methods.parse_config(run.method_version.config_text)
+    computed = {(v.entity, v.key): v for v in run.values.all()}
+    rows: list[SideBySideRow] = []
+    for kind, level in (
+        (CourseHistoric.Kind.CO_DIRECT, "co"),
+        (CourseHistoric.Kind.CO_FINAL, "co"),
+        (CourseHistoric.Kind.COURSE, "course"),
+    ):
+        imported = {
+            h.key: Decimal(h.value)
+            for h in CourseHistoric.objects.filter(
+                offering=offering, programme=programme, kind=kind
+            )
+        }
+        for key in sorted(imported):
+            stored = computed.get((kind.value, key))
+            value = Decimal(stored.value) if stored is not None and stored.value else None
+            result = compare_values(config.precision, level, value, imported[key])
+            rows.append(
+                SideBySideRow(
+                    "Course" if kind == CourseHistoric.Kind.COURSE else key,
+                    str(kind.label),
+                    "-"
+                    if result.computed is None
+                    else str(display(config.precision, level, result.computed)),
+                    decimal_text(imported[key]) or "-",
                     "-" if result.difference is None else decimal_text(result.difference) or "0",
                     result.differs,
                     result.note,
