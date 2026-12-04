@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Not allowed - Attainment{% endblock %}
+{% block mainclass %} class="narrow"{% endblock %}
+{% block content %}
+<h1>You do not have access to this page</h1>
+<p class="lead">Your role does not include this page. If you think it should, ask your college administrator or IQAC coordinator to check your role.</p>
+<p><a class="button" href="{% url 'home' %}">Go to the home page</a></p>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Please try again - Attainment{% endblock %}
+{% block mainclass %} class="narrow"{% endblock %}
+{% block content %}
+<h1>Please go back and try again</h1>
+<p class="lead">The page you were on was open for too long or was opened in another tab after you logged out. Nothing was saved. Reload the page, log in if asked, and repeat what you were doing.</p>
+<p><a class="button" href="{% url 'home' %}">Go to the home page</a></p>
+{% endblock %}
