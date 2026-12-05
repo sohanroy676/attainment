@@ -95,6 +95,11 @@ def security(request: HttpRequest) -> HttpResponse:
                 context["new_codes"] = twofactor.confirm_enrolment(
                     user, request.POST.get("code", ""), ip=ip
                 )
+            elif action == "reminders":
+                user.email_reminders = request.POST.get("reminders") == "on"
+                user.save(update_fields=["email_reminders"])
+                add_message(request, constants.SUCCESS, "Your reminder choice was saved.")
+                return redirect("accounts:security")
             elif action == "disable":
                 twofactor.disable(
                     user, request.POST.get("password", ""), request.POST.get("code", ""), ip=ip

@@ -15,7 +15,7 @@
     </nav>
     <form method="post" action="{% url 'accounts:logout' %}" class="inline">
       {% csrf_token %}
-      <a class="who" href="{% url 'accounts:security' %}" title="Sign-in security">{{ user.username }}</a>
+      <a class="who" href="{% url 'accounts:security' %}" title="My account">{{ user.username }}</a>
       <button type="submit" class="plain">Log out</button>
     </form>
     {% endif %}

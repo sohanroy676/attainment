@@ -59,6 +59,7 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile ops ru
 ```
 - **verify_audit** recomputes each college's audit hash chain. A non-zero exit means a row was altered or removed: treat it as an incident (section 8). 
 - **Nightly schedule.** `scripts/ops/nightly_audit.sh` runs `verify_audit --all --record --email`. Add it to the server's cron (the line is in the script's header). `--record` stores each result, and the **Audit log** page then shows "Chain check passed on <date>", "CHAIN BROKEN", or a warning when the last check is more than 36 hours old (the schedule has stopped). `--email` mails the addresses in `AUDIT_ALERT_EMAILS` (comma-separated, set in `.env` with the `EMAIL_*` variables) when a chain is broken. The script also exits with an error in that case, so a cron mailer gives a second alert. Check once, by hand, that the mail arrives.
+- **Daily reminders.** `scripts/ops/daily_reminders.sh` runs `send_reminders --all`: each person with something waiting (marks to submit, sections to accept, results to review, approve or sign) gets one short email a day, naming the tasks and linking to `SITE_URL`. It never carries marks, names or roll numbers. People switch it off on their account page (user name at the top right). Set `EMAIL_*`, `DEFAULT_FROM_EMAIL` and `SITE_URL` in `.env`; people without an email address get nothing. Without a working mail service the app still works; the home page task list is the main place to look.
 - **retention** (section 7).
 
 ## 7. Privacy duties

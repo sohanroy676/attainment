@@ -32,6 +32,9 @@ class User(TenantModel, AbstractBaseUser):
     full_name = models.CharField(max_length=200, blank=True)
     is_active = models.BooleanField(default=True)
     date_joined = models.DateTimeField(default=timezone.now)
+    # Daily email digest of what is waiting for this person (`workflow.reminders`).
+    email_reminders = models.BooleanField(default=True)
+    reminded_on = models.DateField(null=True, blank=True)
     # Two-factor sign-in (authenticator app). Kept out of the audit log: see `audit_exclude`.
     totp_secret = models.CharField(max_length=64, blank=True)
     totp_confirmed = models.BooleanField(default=False)

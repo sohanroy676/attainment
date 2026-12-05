@@ -28,7 +28,7 @@ What this version does not do, or does with a caveat. Items marked (owner) wait 
 - The audit viewer is college-wide only; there is no department-scoped view for a HoD.
 - There is no platform administrator role: every user belongs to one college. Creating a college is a command-line job (`create_college`).
 - Failed logins are not written to the audit log (the college is not known before login).
-- Two-factor login, email reminders and Google sign-in arrive in v1.1.0; single sign-on in v1.5.0.
+- Google sign-in arrives in a later 1.x release (optional); single sign-on in v1.5.0.
 - The free demo hosting (Render, Neon) has not been set up; its free-tier limits have to be re-checked first (owner).
 
 ## Privacy
