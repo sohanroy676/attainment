@@ -38,6 +38,19 @@ def inbox(request: HttpRequest) -> HttpResponse:
 
 
 @login_required
+def progress(request: HttpRequest) -> HttpResponse:
+    rows = services.overview(request.user)
+    counts: dict[str, int] = {}
+    for row in rows:
+        counts[row.stage] = counts.get(row.stage, 0) + 1
+    return render(
+        request,
+        "workflow/progress.html",
+        {"rows": rows, "counts": sorted(counts.items()), "total": len(rows)},
+    )
+
+
+@login_required
 @require_POST
 def section_action(
     request: HttpRequest, section_id: uuid.UUID, assessment_id: uuid.UUID, action: str

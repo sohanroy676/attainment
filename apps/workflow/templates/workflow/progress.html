@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Progress - Attainment{% endblock %}
+{% block content %}
+<h1>Progress</h1>
+<p class="lead">Where each course you can see stands: whether a result exists and how far it has got through review, approval and signing. Click a course to open it.</p>
+{% if rows %}
+<p>{{ total }} course{{ total|pluralize }}:
+  {% for name, n in counts %}{{ n }} {{ name|lower }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+<table>
+  <thead><tr><th scope="col">Course</th><th scope="col">Term</th><th scope="col">Programme</th><th scope="col">Result</th><th scope="col">Stage</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    <th scope="row"><a href="{% url 'results:course' r.offering.pk %}?programme={{ r.programme.pk }}">{{ r.offering.course.title }}</a></th>
+    <td>{{ r.offering.term }}</td><td>{{ r.programme.name }}</td><td>{{ r.result }}</td><td>{{ r.stage }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>There are no courses you can see results for yet.</p>
+{% endif %}
+{% endblock %}
