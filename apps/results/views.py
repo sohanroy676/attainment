@@ -64,6 +64,7 @@ def course_page(request: HttpRequest, offering_id: uuid.UUID) -> HttpResponse:
         "results/course.html",
         {
             "papers": assessment_services.papers_of(offering) if may_open_papers else [],
+            "can_copy_papers": has_permission(request.user, "paper.edit", "offering", offering.pk),
             "mapping_definition": definition
             if definition is not None and has_permission(request.user, "outcomes.edit")
             else None,

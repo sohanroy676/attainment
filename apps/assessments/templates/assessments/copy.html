@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Copy question papers - Attainment{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{% url 'results:course' offering.pk %}">&larr; {{ offering.course.title }}</a></p>
+<h1>Copy question papers</h1>
+<p class="lead">Start {{ offering.course.title }} ({{ offering.term }}) from the question papers of an earlier offering: the questions, maximum marks, outcome tags and choice rules are copied. Pass-mark overrides are not copied; they need a fresh approval. You can check each paper afterwards.</p>
+{% if papers %}
+<form method="post">
+  {% csrf_token %}
+  <table>
+    <thead><tr><th></th><th>Paper</th><th>From</th><th>Questions</th></tr></thead>
+    <tbody>
+    {% for p in papers %}
+    <tr>
+      <td><input type="checkbox" name="paper" value="{{ p.pk }}" id="paper-{{ p.pk }}" aria-label="Copy {{ p.name }} from {{ p.offering.term }}"></td>
+      <th scope="row"><label for="paper-{{ p.pk }}">{{ p.name }}</label></th>
+      <td>{{ p.offering.term }}</td>
+      <td>{{ p.questions.count }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p>Choose at most one paper for each assessment.</p>
+  <button type="submit">Copy the chosen papers</button>
+</form>
+{% else %}
+<p class="empty">There is nothing to copy: no earlier offering of this course has a paper that this one lacks.</p>
+{% endif %}
+{% endblock %}

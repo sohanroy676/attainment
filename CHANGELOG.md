@@ -7,6 +7,8 @@ Usability round 2. A plain sentence at the top of course and section results ("C
 
 - Audit viewer filters (action, record type, person id, from and to dates; a bad value is named, not ignored silently) and a CSV download of the filtered list (no before/after details, formula-looking cells defused, department-scoped for a HoD, rate-limited, and itself written to the audit log as `audit.exported`).
 
+- Copy last year's question papers (`assessments.copyable_papers`, `copy_chosen_papers`, page `/papers/copy/<offering>/`, link on the course page): a coordinator starts a new offering from the papers of an earlier offering of the same course (questions, maxima, CO tags, choice rules; pass-mark overrides are not copied). All or nothing, one paper per assessment, other colleges' and other courses' papers refused.
+
 ## v1.1.0 (unreleased)
 - Dry run of a method (`engine/diff.py`, `results.preview_method`, page `/results/method-preview/<version>/`): run a method version on a course's real marks beside the one in force and list every value that would change, with status changes marked. Nothing is stored. Needs `method.edit` and `reports.view` over the course.
 
