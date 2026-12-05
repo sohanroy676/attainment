@@ -71,3 +71,6 @@ dd { margin: .1rem 0 0 0; color: var(--muted); }
 .skip { position: absolute; left: -999px; top: 0; background: #fff; color: var(--ink); padding: .5rem 1rem; z-index: 10; }
 .skip:focus { left: .5rem; top: .5rem; }
 main:focus { outline: none; }
+
+.filters { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: end; margin-bottom: .75rem; }
+.filters label { display: flex; flex-direction: column; font-size: .9rem; }

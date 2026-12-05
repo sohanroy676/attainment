@@ -9,10 +9,16 @@
 {% elif chain == "stale" %}<p class="notice error" role="alert">The last chain check was on {{ check.checked_at|date:"Y-m-d H:i" }}, more than a day and a half ago. The nightly check may have stopped.</p>
 {% else %}<p class="notice">The log has not been checked yet. The nightly check has not run.</p>
 {% endif %}
-<form method="get">
-  <label>Action starts with <input name="action" value="{{ wanted }}"></label>
+<form method="get" class="filters">
+  <label>Action starts with <input name="action" value="{{ f.action }}"></label>
+  <label>Record type <input name="entity" value="{{ f.entity }}"></label>
+  <label>Person id <input name="actor" value="{{ f.actor }}" size="36"></label>
+  <label>From <input name="since" type="date" value="{{ f.since }}"></label>
+  <label>To <input name="until" type="date" value="{{ f.until }}"></label>
   <button type="submit">Filter</button>
+  <a href="{% url 'workflow:audit' %}">Clear</a>
 </form>
+<p><a href="?{{ query }}{% if query %}&amp;{% endif %}export=csv">Download this list as a spreadsheet (CSV)</a> <small>(up to 50,000 rows, without the before and after details; the download is itself recorded)</small></p>
 <table>
   <thead><tr><th>#</th><th>When</th><th>Who (id)</th><th>Action</th><th>Record</th><th>Reason</th></tr></thead>
   <tbody>
@@ -24,6 +30,6 @@
   {% endfor %}
   </tbody>
 </table>
-<p>{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&amp;action={{ wanted }}">Newer</a>{% endif %}
-   {% if page.has_next %}<a href="?page={{ page.next_page_number }}&amp;action={{ wanted }}">Older</a>{% endif %}</p>
+<p>{% if page.has_previous %}<a href="?{{ query }}{% if query %}&amp;{% endif %}page={{ page.previous_page_number }}">Newer</a>{% endif %}
+   {% if page.has_next %}<a href="?{{ query }}{% if query %}&amp;{% endif %}page={{ page.next_page_number }}">Older</a>{% endif %}</p>
 {% endblock %}

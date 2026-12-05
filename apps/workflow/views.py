@@ -1,6 +1,9 @@
 """Workflow screens: the task inbox, a course result's approval page, and the audit viewer."""
 
+import csv
 import uuid
+from datetime import date
+from typing import Any
 
 from django.contrib.auth.decorators import login_required
 from django.contrib.messages import add_message, constants
@@ -15,9 +18,12 @@ from apps.accounts.services import has_permission
 from apps.assessments.models import Assessment
 from apps.audit import services as audit_services
 from apps.results import services as results
+from apps.tenancy.throttle import throttled
 
 from . import services
 from .machine import BATCH_MOVES, SECTION_MOVES, STAGE_MOVES
+
+EXPORT_LIMIT = 50_000
 
 
 def _say(request: HttpRequest, error: ValidationError | PermissionDenied) -> None:
@@ -117,23 +123,89 @@ def stage_action(
     return redirect("workflow:stage", offering.pk, programme.pk)
 
 
+def _audit_filters(request: HttpRequest) -> tuple[dict[str, Any], list[str]]:
+    """The audit filters from the query string: (queryset filters, problems with the values)."""
+    found: dict[str, Any] = {}
+    problems: list[str] = []
+    if action := request.GET.get("action", "").strip():
+        found["action__startswith"] = action
+    if entity := request.GET.get("entity", "").strip():
+        found["entity"] = entity
+    if actor := request.GET.get("actor", "").strip():
+        try:
+            found["actor_id"] = uuid.UUID(actor)
+        except ValueError:
+            problems.append(f"{actor!r} is not a valid person id.")
+    for name, lookup in (("since", "at__date__gte"), ("until", "at__date__lte")):
+        if raw := request.GET.get(name, "").strip():
+            try:
+                found[lookup] = date.fromisoformat(raw)
+            except ValueError:
+                problems.append(f"{raw!r} is not a date (use year-month-day).")
+    return found, problems
+
+
+def _csv_safe(value: object) -> str:
+    """Text for a CSV cell that a spreadsheet will not run as a formula."""
+    text = "" if value is None else str(value)
+    return "'" + text if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
+
+
 @login_required
 def audit_log(request: HttpRequest) -> HttpResponse:
     """The audit viewer, newest first: all events with the right college-wide, a department's
-    events with the right over that department."""
+    events with the right over that department. Filters narrow it; `?export=csv` downloads the
+    filtered list (without before/after payloads) and is itself written to the audit log."""
     scope = services.audit_scope(request.user)
     if scope is None:
         raise PermissionDenied
-    events = scope.order_by("-seq")
-    wanted = request.GET.get("action", "").strip()
-    if wanted:
-        events = events.filter(action__startswith=wanted)
+    filters, problems = _audit_filters(request)
+    for problem in problems:
+        add_message(request, constants.ERROR, problem)
+    events = scope.filter(**filters).order_by("-seq")
+    if request.GET.get("export") == "csv":
+        if (too_many := throttled(request, "export")) is not None:
+            return too_many
+        response = HttpResponse(content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = 'attachment; filename="audit-log.csv"'
+        writer = csv.writer(response)
+        writer.writerow(["seq", "when", "who", "action", "record", "reason"])
+        for event in events[:EXPORT_LIMIT]:
+            writer.writerow(
+                [
+                    event.seq,
+                    event.at.isoformat(timespec="seconds"),
+                    event.actor_id or "system",
+                    _csv_safe(event.action),
+                    _csv_safe(f"{event.entity} {event.entity_id}".strip()),
+                    _csv_safe(event.reason),
+                ]
+            )
+        audit_services.record(
+            "audit.exported",
+            "auditevent",
+            actor_id=request.user.pk,
+            reason=request.META.get("QUERY_STRING", "")[:300],
+            ip=audit_services.client_ip(request),
+        )
+        return response
     page = Paginator(events, 50).get_page(request.GET.get("page"))
     check = audit_services.latest_chain_check()
+    query = request.GET.copy()
+    query.pop("page", None)
+    query.pop("export", None)
     return render(
         request,
         "workflow/audit.html",
-        {"page": page, "wanted": wanted, "chain": audit_services.chain_status(), "check": check},
+        {
+            "page": page,
+            "f": {
+                k: request.GET.get(k, "") for k in ("action", "entity", "actor", "since", "until")
+            },
+            "query": query.urlencode(),
+            "chain": audit_services.chain_status(),
+            "check": check,
+        },
     )
 
 

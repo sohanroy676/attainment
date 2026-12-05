@@ -55,6 +55,9 @@ On the quality page write what you saw in the results (the gaps page offers a dr
 ## 8f. What is still missing on a marks sheet
 The **Marks** page shows, for each assessment, how many students are complete. Open the sheet and the note at the top lists the roll numbers that still have empty boxes. A box counts as filled when it holds a number (0 too), AB or -; only an empty box is missing. Fill them in or mark them AB or - before you submit.
 
+## 8g. Searching and downloading the audit log
+On the **Audit log** page you can filter by what was done (the action starts with), the kind of record, a person id, and a date range, then press **Filter**. **Download this list as a spreadsheet** gives the same filtered list as a CSV file (it does not include the before and after details). A HoD sees and downloads only their department's events. Every download is itself recorded in the log.
+
 ## 8a. Trying a method before you use it (IQAC)
 Before you activate a new method version, open it under **Methods** and press **Preview on a course**. Choose a course and press Preview. The page runs the new rules on that course's real marks beside the method in use today and lists every value that would change: levels, CO values, the course value and the PO values. Rows marked "status change" would change what a person is told, for example attained becoming not attained. Nothing is saved and no result changes. If the new version cannot be run on that course, the page says why.
 
