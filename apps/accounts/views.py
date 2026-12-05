@@ -10,9 +10,9 @@ from django.contrib.auth.views import (
     PasswordResetView,
 )
 from django.contrib.messages import add_message, constants
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import HttpRequest, HttpResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.utils.http import url_has_allowed_host_and_scheme, urlsafe_base64_decode
 from django.views.decorators.http import require_http_methods
@@ -115,6 +115,36 @@ def security(request: HttpRequest) -> HttpResponse:
         context["secret"] = user.totp_secret
         context["uri"] = totp.provisioning_uri(user.totp_secret, user.username)
     return render(request, "accounts/security.html", context)
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def people(request: HttpRequest) -> HttpResponse:
+    """Everyone in the college, whether two-factor sign-in is on, and a reset for lost phones."""
+    if not has_permission(request.user, "users.manage"):
+        raise PermissionDenied
+    if request.method == "POST":
+        target = get_object_or_404(get_user_model(), pk=request.POST.get("user"))
+        try:
+            twofactor.admin_reset(
+                target,
+                request.user,
+                request.POST.get("reason", ""),
+                ip=audit.client_ip(request),
+            )
+            add_message(
+                request, constants.SUCCESS, f"Two-factor sign-in was reset for {target.username}."
+            )
+        except ValidationError as error:
+            for message in error.messages:
+                add_message(request, constants.ERROR, message)
+        return redirect("accounts:people")
+    users = get_user_model().objects.order_by("username")
+    return render(
+        request,
+        "accounts/people.html",
+        {"people": [(u, twofactor.is_enabled(u)) for u in users]},
+    )
 
 
 class TenantPasswordResetView(PasswordResetView):

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}People - Attainment{% endblock %}
+{% block content %}
+<h1>People</h1>
+<p class="lead">Everyone in your college and whether two-factor sign-in is on for them. If someone has lost their phone and their recovery codes, reset it here: they then sign in with their password alone and can set it up again. Every reset is written to the audit log with your reason.</p>
+<table>
+  <thead><tr><th scope="col">User name</th><th scope="col">Name</th><th scope="col">Two-factor</th><th scope="col">Reset</th></tr></thead>
+  <tbody>
+  {% for u, on in people %}
+  <tr>
+    <th scope="row">{{ u.username }}</th><td>{{ u.full_name }}</td><td>{% if on %}On{% else %}Off{% endif %}</td>
+    <td>{% if on and u.pk != user.pk %}
+      <form method="post">{% csrf_token %}<input type="hidden" name="user" value="{{ u.pk }}">
+        <label>Reason <input name="reason" required maxlength="300"></label>
+        <button type="submit">Reset two-factor</button></form>
+    {% else %}-{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

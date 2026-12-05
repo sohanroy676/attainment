@@ -20,6 +20,7 @@ MENU: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("Student lists", "imports:choose", ("roster.manage",)),
     ("Methods", "methodology:list", ("method.edit",)),
     ("Audit log", "workflow:audit", ("audit.view",)),
+    ("People", "accounts:people", ("users.manage",)),
     ("Privacy", "privacy:retention", ("privacy.manage",)),
     ("Help", "accounts:help", ()),
 )

@@ -82,3 +82,6 @@ The application writes request and error lines to the container log (rotated, 50
 
 ## 10. Limits to know
 See `docs/known-limits.md`.
+
+## Resetting someone's two-factor sign-in
+Open **People** in the menu, find the person (two-factor shows "On"), type the reason and press **Reset two-factor**. They sign in with their password alone and can set it up again under their user name. The reset is in the audit log. You cannot reset your own, so keep a second administrator.
