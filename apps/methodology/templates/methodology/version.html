@@ -5,6 +5,7 @@
 <h1>{{ version.method.name }}, version {{ version.number }}</h1>
 <p>Status: <strong>{{ version.get_status_display }}</strong>{% if version.effective_from %}, effective from {{ version.effective_from }}{% endif %}{% if version.effective_to %} to {{ version.effective_to }}{% endif %}</p>
 <p><a href="{% url 'results:method_preview' version.pk %}">Preview on a course</a> (a dry run: see what would change before you activate it)</p>
+{% if editable %}<p><a href="{% url 'methodology:wizard' version.pk %}">Change the main settings in plain fields</a> (the wizard)</p>{% endif %}
 {% if version.content_hash %}<p>Content hash: <code>{{ version.content_hash }}</code></p>{% endif %}
 <form method="post">
   {% csrf_token %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Method wizard - Attainment{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{% url 'methodology:version' version.pk %}">&larr; {{ version.method.name }}, version {{ version.number }}</a></p>
+<h1>Method wizard</h1>
+<p class="lead">Change the main settings of this draft in plain fields. Nothing is used until you activate the version; you can preview it on a course first. For anything not shown here, edit the full text on the version page.</p>
+<form method="post">
+  {% csrf_token %}
+  <fieldset>
+    <legend>Levels: the lowest percentage for each level</legend>
+    {% for band in s.bands %}
+    <p><label for="band_{{ forloop.counter0 }}_min_pct">Level {{ band.level }} starts at (%)</label>
+      <input id="band_{{ forloop.counter0 }}_min_pct" name="band_{{ forloop.counter0 }}_min_pct" value="{{ band.min_pct }}" inputmode="decimal"></p>
+    {% endfor %}
+  </fieldset>
+  <fieldset>
+    <legend>Pass mark: the percentage of a question's marks that counts as passed</legend>
+    {% for key, value in s.pass_pct.items %}
+    <p><label for="pass_{{ key }}">{{ key }} (%)</label><input id="pass_{{ key }}" name="pass_{{ key }}" value="{{ value }}" inputmode="decimal"></p>
+    {% endfor %}
+  </fieldset>
+  <fieldset>
+    <legend>Weight of each tool in the direct result (they must add up to 1)</legend>
+    {% for key, value in s.direct.items %}
+    <p><label for="direct_{{ key }}">{{ key }}</label><input id="direct_{{ key }}" name="direct_{{ key }}" value="{{ value }}" inputmode="decimal"></p>
+    {% endfor %}
+  </fieldset>
+  {% if s.final %}
+  <fieldset>
+    <legend>Final result: direct and indirect weights (they must add up to 1)</legend>
+    {% for key, value in s.final.items %}
+    <p><label for="final_{{ key }}">{{ key|capfirst }}</label><input id="final_{{ key }}" name="final_{{ key }}" value="{{ value }}" inputmode="decimal"></p>
+    {% endfor %}
+  </fieldset>
+  {% endif %}
+  <fieldset>
+    <legend>Rounding</legend>
+    <p><label for="rounding_mode">Rounding</label>
+      <select id="rounding_mode" name="rounding_mode">
+        <option value="truncate"{% if s.precision.mode == "truncate" %} selected{% endif %}>Cut off extra digits (truncate)</option>
+        <option value="round"{% if s.precision.mode == "round" %} selected{% endif %}>Round to the nearest</option>
+      </select></p>
+    <p><label for="rounding_places">Decimal places</label><input id="rounding_places" name="rounding_places" value="{{ s.precision.places }}" inputmode="numeric"></p>
+  </fieldset>
+  <p><button type="submit">Save draft</button></p>
+</form>
+{% endblock %}

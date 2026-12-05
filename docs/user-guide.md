@@ -55,6 +55,9 @@ On the quality page write what you saw in the results (the gaps page offers a dr
 ## 8a. Trying a method before you use it (IQAC)
 Before you activate a new method version, open it under **Methods** and press **Preview on a course**. Choose a course and press Preview. The page runs the new rules on that course's real marks beside the method in use today and lists every value that would change: levels, CO values, the course value and the PO values. Rows marked "status change" would change what a person is told, for example attained becoming not attained. Nothing is saved and no result changes. If the new version cannot be run on that course, the page says why.
 
+## 8b. Changing a method with the wizard (IQAC)
+Open a **draft** version under **Methods** and press **Change the main settings in plain fields**. You can set where each level starts, the pass mark of each tool, the weight of each tool and of direct against indirect, and the rounding. Press **Save draft**. A value that is not a number, is out of range, or makes the weights not add up to 1 is refused with a message naming the field, and nothing is saved. Published versions have no wizard: copy one to a new draft first. Preview the draft on a course (section 8a) before you activate it.
+
 ## 9. What you cannot do (by design)
 - See another college's data, or another section's marks if you only teach yours.
 - Type a calculated number (level, count, percentage).
