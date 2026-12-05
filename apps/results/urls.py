@@ -7,6 +7,7 @@ app_name = "results"
 urlpatterns = [
     path("method-preview/<uuid:version_id>/", views.method_preview, name="method_preview"),
     path("batch/<uuid:batch_id>/", views.batch_page, name="batch"),
+    path("<uuid:offering_id>/compare/", views.course_compare_page, name="course_compare"),
     path("batch/<uuid:batch_id>/compare/", views.batch_compare_page, name="batch_compare"),
     path("batch/<uuid:batch_id>/gaps/", views.batch_gaps_page, name="batch_gaps"),
     path("batch/<uuid:batch_id>/inputs/", views.batch_inputs_page, name="batch_inputs"),
