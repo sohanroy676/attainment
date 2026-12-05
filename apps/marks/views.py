@@ -48,6 +48,9 @@ def index(request: HttpRequest) -> HttpResponse:
                     "can_write": services.can_write(request.user, assessment, section),
                     "has_paper": assessment.parts.exists(),
                     "see": assessment.tool == "SEE",
+                    "missing": services.completeness(assessment, section)
+                    if assessment.parts.exists()
+                    else None,
                 }
             )
         if entries:
@@ -139,6 +142,7 @@ def grid(request: HttpRequest, assessment_id: uuid.UUID, section_id: uuid.UUID) 
         "parts": parts,
         "rows": rows,
         "editable": editable,
+        "missing": services.completeness(assessment, section),
     }
     return render(request, "marks/grid.html", context)
 

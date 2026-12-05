@@ -7,12 +7,13 @@
 <section class="card">
   <h2>{{ row.section.offering.course.title }} <small>section {{ row.section.name }} &middot; {{ row.section.programme.name }} &middot; {{ row.section.offering.term }}</small></h2>
   <table>
-    <thead><tr><th>Assessment</th><th>Status</th><th>What you can do</th></tr></thead>
+    <thead><tr><th>Assessment</th><th>Status</th><th>Entered</th><th>What you can do</th></tr></thead>
     <tbody>
     {% for e in row.entries %}
     <tr>
       <td>{{ e.assessment.name }}</td>
       <td><span class="badge">{{ e.assessment.get_status_display }}</span>{% if not e.has_paper %} <span class="badge warn">no question paper yet</span>{% endif %}</td>
+      <td>{% if e.missing %}{{ e.missing.complete }} of {{ e.missing.students }} students complete{% else %}<span class="muted">-</span>{% endif %}</td>
       <td class="actions">
         {% if e.has_paper %}
         <a class="button" href="{% url 'marks:grid' e.assessment.pk row.section.pk %}">{% if e.can_write %}Enter marks{% else %}View marks{% endif %}</a>
