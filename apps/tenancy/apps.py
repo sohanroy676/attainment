@@ -9,6 +9,7 @@ from psycopg import sql
 # Tables the app role may read and add to but never change (see design section 12).
 APPEND_ONLY_TABLES = (
     "audit_auditevent",
+    "audit_chaincheck",
     "marks_markchange",
     "workflow_signature",
     "workflow_reopening",

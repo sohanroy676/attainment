@@ -13,6 +13,7 @@ from django.views.decorators.http import require_POST
 from apps.academics.models import Batch, CourseOffering, Programme, Section
 from apps.accounts.services import has_permission
 from apps.assessments.models import Assessment
+from apps.audit import services as audit_services
 from apps.results import services as results
 
 from . import services
@@ -128,7 +129,12 @@ def audit_log(request: HttpRequest) -> HttpResponse:
     if wanted:
         events = events.filter(action__startswith=wanted)
     page = Paginator(events, 50).get_page(request.GET.get("page"))
-    return render(request, "workflow/audit.html", {"page": page, "wanted": wanted})
+    check = audit_services.latest_chain_check()
+    return render(
+        request,
+        "workflow/audit.html",
+        {"page": page, "wanted": wanted, "chain": audit_services.chain_status(), "check": check},
+    )
 
 
 @login_required

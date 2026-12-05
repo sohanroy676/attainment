@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 
 from apps.tenancy.models import TenantModel
 
@@ -32,3 +33,21 @@ class AuditEvent(TenantModel):
 
     def __str__(self) -> str:
         return f"{self.seq} {self.action}"
+
+
+class ChainCheck(TenantModel):
+    """The result of one recomputation of a college's audit hash chain (nightly job).
+
+    Append-only for every role, like the log it reports on: a broken chain cannot be hidden by
+    deleting the check that found it.
+    """
+
+    checked_at = models.DateTimeField(default=timezone.now)
+    intact = models.BooleanField()
+    events = models.PositiveBigIntegerField()
+
+    class Meta:
+        ordering = ["-checked_at"]
+
+    def __str__(self) -> str:
+        return f"{self.checked_at:%Y-%m-%d %H:%M} {'OK' if self.intact else 'BROKEN'}"
