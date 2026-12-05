@@ -33,7 +33,7 @@ v0.1.0 to v1.0.1 are merged to `main` and tagged; CI is green; feature branches 
 
 ## Open items from v0.9.0
 - Target revision: the proposal is shown on the result page (display only, never applied); the rule is `manual` until the mentor decides.
-- Old-workbook comparison is batch level only (PO direct and total); course-level CO comparison (A6 and M3 at course level) is not built.
+- Old-workbook comparison: batch level (PO direct and total) and, since v1.1.0, course level (`results.CourseHistoric`).
 - A1 and A5 against the real mentor files (R3, chart table) need DS-B and the old workbooks.
 - Free-tier database size may need a lower proof-file cap than 200 MB.
 
@@ -127,7 +127,7 @@ v0.1.0 to v1.0.1 are merged to `main` and tagged; CI is green; feature branches 
 - Browser tests: `tests/e2e/conftest.py` starts Django's live-server thread itself (pytest-django's `live_server` flushes the DB, which the app role may not do); DB reads in a test must happen outside `with sync_playwright()`.
 - Audit viewer scope: `workflow.services.audit_scope(user)`: college-wide right reads all; a department right reads events whose entity id is a department, programme, batch, offering, section, paper, run, stage in it (single mark events are college-wide only).
 - Target proposal is display only (`results.services.proposed_target`), never applied; the default rule is manual.
-- Still not built: SupportGrant enforcement (needs a platform-admin role), course-level old-workbook comparison, DS-A importer counts, golden data.
+- Still not built: SupportGrant enforcement (needs a platform-admin role), DS-A importer counts, golden data.
 
 ## Environment notes
 - Write files as UTF-8, no BOM, LF endings.
@@ -147,3 +147,11 @@ v0.1.0 to v1.0.1 are merged to `main` and tagged; CI is green; feature branches 
 
 ## Next step
 Owner: follow `docs/owner-checklist.md` (run the app by hand, walk the demo script, print reports, restore a backup, bring DS-A and DS-B, ask the mentor the open questions) and bring the findings to the next session. Then: golden tests, fixes from the manual tests, release-gate records, and v1.1.0.
+
+## v1.1.0 choices (2026-12-04, settled)
+- Two-factor: own RFC 6238 code in `apps/accounts/totp.py` (no new package), columns on the user table (`totp_*`), optional per person, 8 single-use recovery codes (SHA-256), 15-minute lock after 5 wrong codes, secret and recovery hashes excluded from the audit log. No admin reset and not compulsory for any role yet.
+- Method wizard edits only the fields it names and re-validates with the engine schema; the JSON editor stays.
+- Audit check: `audit.ChainCheck` (append-only), banner states ok/broken/stale (36 h)/never; alert mail to `AUDIT_ALERT_EMAILS`.
+- Reminders: `workflow.reminders`, user fields `email_reminders`, `reminded_on`; `SITE_URL` for links; the account page (`/accounts/security/`, shown as "My account") holds the opt-out.
+- Course comparison: `results.CourseHistoric`, upload by `batch.prepare` over the programme.
+- Working rules from the owner (2026-12-04): proper branch names (`feature/...`, never `claude/project-thread-...`); keep going without waiting; decide small things myself; stack PRs and do not merge or tag without the owner saying so. Do not run two pytest runs at once (they share one test database).
