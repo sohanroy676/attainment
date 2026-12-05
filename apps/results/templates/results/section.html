@@ -4,5 +4,5 @@
 <p class="crumbs"><a href="{% url 'home' %}">&larr; Home</a></p>
 <h1>{{ offering.course.title }}, section {{ section.name }}</h1>
 <p class="lead">The result for one section only. The course result combines all its sections.</p>
-{% if p %}{% include "results/_tables.html" %}{% else %}<p>There is no result yet.</p>{% endif %}
+{% if p %}{% include "results/_tables.html" with what="Section" %}{% else %}<p>There is no result yet.</p>{% endif %}
 {% endblock %}

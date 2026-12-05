@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
 <body>
+  <a class="skip" href="#main">Skip to the page</a>
   <header class="bar">
     <a class="brand" href="{% url 'home' %}">Attainment</a>
     {% if user.is_authenticated %}
@@ -20,9 +21,9 @@
     </form>
     {% endif %}
   </header>
-  <main{% block mainclass %}{% endblock %}>
+  <main id="main" tabindex="-1"{% block mainclass %}{% endblock %}>
     {% if messages %}
-    <ul class="messages">{% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}</ul>
+    <ul class="messages" role="status">{% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}</ul>
     {% endif %}
     {% block content %}{% endblock %}
   </main>

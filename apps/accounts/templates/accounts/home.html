@@ -10,6 +10,15 @@
 <p class="notice ok">Nothing is waiting for you right now.</p>
 {% endif %}
 
+<details class="howto" open><summary>Getting started</summary>
+  <ol>
+    {% if may_marks or courses %}<li>Enter or upload marks: choose <strong>Enter or upload marks</strong> below, pick your course and section, and type or paste the marks by roll number.</li>{% endif %}
+    <li>When the marks are complete, submit them from <strong>My tasks</strong>. The next person is told automatically.</li>
+    <li>Open <strong>Results</strong> next to your course to see the levels. Click any number to see how it was worked out.</li>
+    <li>Stuck? Press <strong>Help</strong> in the menu: it explains every word used here.</li>
+  </ol>
+</details>
+
 <h2>What do you want to do?</h2>
 <div class="cards">
   <a class="card tile" href="{% url 'workflow:inbox' %}"><strong>My tasks</strong><span>Things waiting for you: marks to submit, results to review, approve or sign.</span></a>

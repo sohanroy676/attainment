@@ -41,6 +41,7 @@ class Presented:
     attained: bool | None
     target: str
     indirect_label: str
+    lowest_co: str = ""  # the weakest final course outcome, for the plain summary
 
 
 def _config(run: CalculationRun) -> MethodConfig | None:
@@ -135,7 +136,17 @@ def present(run: CalculationRun, section_name: str | None = None) -> Presented:
         attained=data["attained"],
         target=data["target"] or "",
         indirect_label="entered, not measured; direct-only is shown above",
+        lowest_co=_lowest_co(config, cos, data["final"]),
     )
+
+
+def _lowest_co(config: MethodConfig, cos: list[str], final: dict[str, Any]) -> str:
+    """The course outcome with the smallest final value, as "CO3 (2.04)"; empty when unknown."""
+    values = [(Decimal(final[c][0]), c) for c in cos if final.get(c) and final[c][0] is not None]
+    if len(values) < 2:
+        return ""
+    value, code = min(values)
+    return f"{code} ({display(config.precision, 'co', value)})"
 
 
 # batch page -------------------------------------------------
