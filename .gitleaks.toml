@@ -1,0 +1,8 @@
+title = "attainment"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Synthetic wrong password used by one test (not a credential)"
+regexes = ['''wrong-pass-123''']

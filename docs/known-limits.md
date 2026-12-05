@@ -27,7 +27,7 @@ What this version does not do, or does with a caveat. Items marked (owner) wait 
 - The accessibility check is a script (labels, headings, names, table headers). Colour contrast, keyboard order and screen-reader use need a human check.
 - The audit viewer for a HoD is limited to their department; single mark changes are college-wide only.
 - There is no platform administrator role: every user belongs to one college. Creating a college is a command-line job (`create_college`).
-- Failed logins are not written to the audit log (the college is not known before login).
+- A failed sign-in is written to the audit log only when the user name exists (that is how the college is known); guesses at unknown names leave no entry.
 - Google sign-in arrives in a later 1.x release (optional); single sign-on in v1.5.0.
 - The free demo hosting (Render, Neon) has not been set up; its free-tier limits have to be re-checked first (owner).
 
