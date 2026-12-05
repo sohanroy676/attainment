@@ -9,19 +9,19 @@ from apps.tenancy.services import college_context
 
 pytestmark = [pytest.mark.integration]
 
+WRONG = PASSWORD + "-not-it"
+
 
 def test_a_wrong_password_is_audited_without_the_password(committed_db: None) -> None:
     college = make_college("a")
     user = make_user(college, "a.lecturer")
-    response = Client().post(
-        "/accounts/login/", {"username": "a.lecturer", "password": "wrong-pass-123"}
-    )
+    response = Client().post("/accounts/login/", {"username": "a.lecturer", "password": WRONG})
     assert response.status_code == 200
     with college_context(college.id):
         events = list(AuditEvent.objects.filter(action="auth.login_failed"))
     assert len(events) == 1
     assert str(events[0].entity_id) == str(user.pk)
-    assert "wrong-pass-123" not in str(events[0].__dict__)
+    assert WRONG not in str(events[0].__dict__)
 
 
 def test_an_unknown_user_name_writes_nothing_and_a_good_login_still_works(
@@ -43,6 +43,6 @@ def test_a_failure_in_one_college_is_not_seen_by_another(committed_db: None) -> 
     a = make_college("a")
     b = make_college("b")
     make_user(a, "a.lecturer")
-    Client().post("/accounts/login/", {"username": "a.lecturer", "password": "wrong-pass-123"})
+    Client().post("/accounts/login/", {"username": "a.lecturer", "password": WRONG})
     with college_context(b.id):
         assert not AuditEvent.objects.filter(action="auth.login_failed").exists()
