@@ -58,6 +58,9 @@ Before you activate a new method version, open it under **Methods** and press **
 ## 8b. Changing a method with the wizard (IQAC)
 Open a **draft** version under **Methods** and press **Change the main settings in plain fields**. You can set where each level starts, the pass mark of each tool, the weight of each tool and of direct against indirect, and the rounding. Press **Save draft**. A value that is not a number, is out of range, or makes the weights not add up to 1 is refused with a message naming the field, and nothing is saved. Published versions have no wizard: copy one to a new draft first. Preview the draft on a course (section 8a) before you activate it.
 
+## 8c. Two-factor sign-in (everyone, optional)
+Click your user name at the top right to open **Sign-in security**. Press **Set up two-factor sign-in**, add Attainment to an authenticator app on your phone with the setup key shown, and type the 6-digit code the app shows. Save the eight recovery codes: they are shown once and each works one time if you lose your phone. From then on, after your password you are asked for a code. Five wrong codes block the code step for 15 minutes. To turn it off you need your password and a code. If you are locked out and have no recovery code, there is no reset button yet: ask the person who runs the server to clear it (a known limit).
+
 ## 9. What you cannot do (by design)
 - See another college's data, or another section's marks if you only teach yours.
 - Type a calculated number (level, count, percentage).

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Sign-in security - Attainment{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{% url 'home' %}">&larr; Home</a></p>
+<h1>Sign-in security</h1>
+{% if new_codes %}
+<h2>Two-factor sign-in is on</h2>
+<p class="lead">Save these recovery codes now; they are shown only once. Each works one time if you cannot use your app.</p>
+<ul>{% for code in new_codes %}<li><code>{{ code }}</code></li>{% endfor %}</ul>
+{% elif enabled %}
+<p class="lead">Two-factor sign-in is <strong>on</strong>: after your password you type a code from your authenticator app. Recovery codes left: {{ codes_left }}.</p>
+<h2>Turn it off</h2>
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="disable">
+  <p><label for="password">Your password</label><input id="password" name="password" type="password" autocomplete="current-password" required></p>
+  <p><label for="code">A code from your app (or a recovery code)</label><input id="code" name="code" autocomplete="one-time-code" required></p>
+  <button type="submit">Turn off</button>
+</form>
+{% elif secret %}
+<p class="lead">Add Attainment to your authenticator app (any app that makes 6-digit codes), then type the code it shows.</p>
+<ol>
+  <li>In the app choose "add account" and "enter a setup key".</li>
+  <li>Account: <strong>{{ request.user.username }}</strong>. Key: <code>{{ secret }}</code></li>
+  <li>Type the 6-digit code the app now shows:</li>
+</ol>
+<p>Some apps open this link directly: <a href="{{ uri }}">set-up link</a></p>
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="confirm">
+  <p><label for="code">Code</label><input id="code" name="code" autocomplete="one-time-code" inputmode="numeric" required></p>
+  <button type="submit">Turn on</button>
+</form>
+{% else %}
+<p class="lead">Two-factor sign-in is <strong>off</strong>. Turning it on asks for a code from an app on your phone after your password, so a stolen password alone is not enough.</p>
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="start">
+  <button type="submit">Set up two-factor sign-in</button>
+</form>
+{% endif %}
+{% endblock %}

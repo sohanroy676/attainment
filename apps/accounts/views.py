@@ -1,22 +1,27 @@
+import time
 import uuid
 from typing import Any
 
-from django.contrib.auth import get_user_model
+from django.contrib.auth import get_user_model, login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import (
     LoginView,
     PasswordResetConfirmView,
     PasswordResetView,
 )
+from django.contrib.messages import add_message, constants
+from django.core.exceptions import ValidationError
 from django.http import HttpRequest, HttpResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.urls import reverse_lazy
-from django.utils.http import urlsafe_base64_decode
+from django.utils.http import url_has_allowed_host_and_scheme, urlsafe_base64_decode
+from django.views.decorators.http import require_http_methods
 
 from apps.academics.services import offerings_visible_to, sections_visible_to
 from apps.audit import services as audit
 from apps.tenancy.services import set_auth_identity, set_current_college
 
+from . import totp, twofactor
 from .forms import LoginForm, TenantPasswordResetForm
 from .services import has_permission, holds_anywhere, roles_of
 
@@ -25,6 +30,86 @@ class TenantLoginView(LoginView):
     template_name = "accounts/login.html"
     authentication_form = LoginForm
     redirect_authenticated_user = True
+
+    def form_valid(self, form: Any) -> HttpResponse:
+        user = form.get_user()
+        if not twofactor.is_enabled(user):
+            return super().form_valid(form)
+        # Right password, but the code is still owed: nobody is logged in until it is given.
+        twofactor.start_pending(self.request, user, self.get_success_url())
+        return redirect("accounts:two_factor")
+
+
+@require_http_methods(["GET", "POST"])
+def two_factor_login(request: HttpRequest) -> HttpResponse:
+    """The second step of signing in, for people who turned on an authenticator app."""
+    pending = request.session.get(twofactor.PENDING_KEY)
+    if not pending or time.time() - pending.get("at", 0) > twofactor.PENDING_SECONDS:
+        request.session.pop(twofactor.PENDING_KEY, None)
+        return redirect("accounts:login")
+    try:
+        user_id = uuid.UUID(pending["user"])
+    except (KeyError, ValueError):
+        request.session.pop(twofactor.PENDING_KEY, None)
+        return redirect("accounts:login")
+    set_auth_identity(user_id=user_id)
+    user = get_user_model().auth_lookup.filter(pk=user_id, is_active=True).first()
+    if user is None or not twofactor.is_enabled(user):
+        request.session.pop(twofactor.PENDING_KEY, None)
+        return redirect("accounts:login")
+    set_current_college(user.college_id)
+    error = ""
+    if twofactor.is_locked(user):
+        error = "Too many wrong codes. Please wait 15 minutes, or ask your administrator."
+    elif request.method == "POST":
+        if twofactor.check_code(user, request.POST.get("code", ""), ip=audit.client_ip(request)):
+            request.session.pop(twofactor.PENDING_KEY, None)
+            target = pending.get("next") or "/"
+            login(request, user, backend=pending["backend"])
+            if not url_has_allowed_host_and_scheme(
+                target, {request.get_host()}, request.is_secure()
+            ):
+                target = "/"
+            return redirect(target)
+        error = (
+            "Too many wrong codes. Please wait 15 minutes, or ask your administrator."
+            if twofactor.is_locked(user)
+            else "That code is not right. Please try the next code, or use a recovery code."
+        )
+    return render(request, "accounts/two_factor_login.html", {"error": error})
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def security(request: HttpRequest) -> HttpResponse:
+    """Turn two-factor sign-in on or off."""
+    user = request.user
+    context: dict[str, Any] = {}
+    if request.method == "POST":
+        action = request.POST.get("action")
+        ip = audit.client_ip(request)
+        try:
+            if action == "start":
+                twofactor.begin_enrolment(user)
+            elif action == "confirm":
+                context["new_codes"] = twofactor.confirm_enrolment(
+                    user, request.POST.get("code", ""), ip=ip
+                )
+            elif action == "disable":
+                twofactor.disable(
+                    user, request.POST.get("password", ""), request.POST.get("code", ""), ip=ip
+                )
+                add_message(request, constants.SUCCESS, "Two-factor sign-in is now off.")
+                return redirect("accounts:security")
+        except ValidationError as error:
+            for message in error.messages:
+                add_message(request, constants.ERROR, message)
+    context["enabled"] = twofactor.is_enabled(user)
+    context["codes_left"] = twofactor.recovery_codes_left(user)
+    if user.totp_secret and not context["enabled"]:
+        context["secret"] = user.totp_secret
+        context["uri"] = totp.provisioning_uri(user.totp_secret, user.username)
+    return render(request, "accounts/security.html", context)
 
 
 class TenantPasswordResetView(PasswordResetView):

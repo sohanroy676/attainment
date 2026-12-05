@@ -32,6 +32,15 @@ class User(TenantModel, AbstractBaseUser):
     full_name = models.CharField(max_length=200, blank=True)
     is_active = models.BooleanField(default=True)
     date_joined = models.DateTimeField(default=timezone.now)
+    # Two-factor sign-in (authenticator app). Kept out of the audit log: see `audit_exclude`.
+    totp_secret = models.CharField(max_length=64, blank=True)
+    totp_confirmed = models.BooleanField(default=False)
+    totp_last_step = models.BigIntegerField(null=True, blank=True)
+    totp_recovery = models.JSONField(default=list, blank=True)  # SHA-256 of unused codes
+    totp_failures = models.PositiveSmallIntegerField(default=0)
+    totp_locked_until = models.DateTimeField(null=True, blank=True)
+
+    audit_exclude = ("password", "totp_secret", "totp_recovery")  # noqa: RUF012
 
     USERNAME_FIELD = "username"
     REQUIRED_FIELDS: list[str] = []
