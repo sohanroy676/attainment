@@ -11,6 +11,7 @@ from .services import holds_anywhere
 MENU: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("Home", "home", ()),
     ("My tasks", "workflow:inbox", ()),
+    ("Progress", "workflow:progress", ("reports.view",)),
     (
         "Marks",
         "marks:index",

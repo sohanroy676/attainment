@@ -6,6 +6,7 @@ app_name = "workflow"
 
 urlpatterns = [
     path("", views.inbox, name="inbox"),
+    path("progress/", views.progress, name="progress"),
     path("audit/", views.audit_log, name="audit"),
     path("batch/<uuid:batch_id>/", views.batch_stage_page, name="batch"),
     path("batch/<uuid:batch_id>/<str:action>/", views.batch_stage_action, name="batch_action"),

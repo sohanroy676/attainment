@@ -596,3 +596,42 @@ def audit_scope(user: User) -> QuerySet[AuditEvent] | None:
     ):
         ids.update(str(pk) for pk in queryset.values_list("pk", flat=True))
     return AuditEvent.objects.filter(entity_id__in=ids)
+
+
+@dataclass
+class OverviewRow:
+    offering: CourseOffering
+    programme: Programme
+    stage: str  # "Not started", "Reviewed", "Approved", "Signed", "Reopened"
+    result: str  # "No result yet", "Provisional" or "Calculated"
+    signed: bool
+
+
+def overview(user: User) -> list[OverviewRow]:
+    """Where every course the person may see stands, one row per course and programme.
+
+    Only courses over which the person holds `reports.view` are listed.
+    """
+    from apps.academics.services import offerings_visible_to
+
+    rows: list[OverviewRow] = []
+    for offering in offerings_visible_to(user):
+        if not has_permission(user, "reports.view", "offering", offering.pk):
+            continue
+        for programme in results.programmes_of(offering):
+            stage = stage_of(offering, programme)
+            run = results.latest_run(offering, programme)
+            rows.append(
+                OverviewRow(
+                    offering,
+                    programme,
+                    stage.get_status_display() if stage else "Not started",
+                    "No result yet"
+                    if run is None
+                    else "Calculated"
+                    if run.status == CalculationRun.Status.COMPLETE
+                    else "Provisional",
+                    stage is not None and stage.status == RS.SIGNED,
+                )
+            )
+    return rows
