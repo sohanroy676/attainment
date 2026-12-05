@@ -30,7 +30,9 @@ from apps.roster.models import Enrolment
 from apps.tenancy.services import college_context, get_current_college_id
 from engine.batch import BatchCourse, BatchInput, batch_result_to_dict, run_batch
 from engine.compare import compare_values
+from engine.diff import Change, diff_methods
 from engine.display import display
+from engine.errors import EngineError
 from engine.gaps import Gap, below_target, weakest_questions
 from engine.hashing import result_to_dict
 from engine.model import CourseInput, OfferingInput, Override
@@ -937,3 +939,102 @@ def runs_by_id(ids: list[str]) -> dict[str, CalculationRun]:
     """Course runs by id (the ones a batch run listed as used), with the method version loaded."""
     rows = CalculationRun.objects.filter(pk__in=ids).select_related("method_version")
     return {str(r.pk): r for r in rows}
+
+
+# dry run of a method ---------------------------------------------------------------------
+AREA = {
+    "tool": "Tool result",
+    "direct": "Direct CO",
+    "final": "Final CO",
+    "course": "Course",
+    "po": "PO or PSO",
+}
+KIND = {
+    "percent": "percentage passing",
+    "level": "level",
+    "value": "value",
+    "status": "status",
+    "attained": "target",
+    "complete": "result",
+    "course_status": "course value",
+}
+
+
+@dataclass
+class PreviewRow:
+    area: str
+    item: str
+    what: str
+    before: str
+    after: str
+    flip: bool
+
+
+@dataclass
+class Preview:
+    current: str  # the method in force for this course now
+    candidate: str  # the version being tried
+    rows: list[PreviewRow] = field(default_factory=list)
+    problems: list[str] = field(default_factory=list)  # why no comparison, or data warnings
+    compared: bool = False  # False when the two methods could not be run side by side
+
+
+def _display_level(change: Change) -> str:
+    if change.kind == "percent":
+        return "question_pct"
+    return {"course": "course", "po": "po"}.get(change.scope, "co")
+
+
+def _shown(change: Change, value: Any, config: MethodConfig, full: bool = False) -> str:
+    """A value as that method shows it (its own rounding), or in full when `full` is set."""
+    if value is None:
+        return "none"
+    if change.kind == "attained":
+        return "attained" if value else "not attained"
+    if change.kind == "complete":
+        return "final" if value else "provisional"
+    if isinstance(value, Decimal):
+        if full:
+            return decimal_text(value)
+        return decimal_text(display(config.precision, _display_level(change), value))
+    return str(value)
+
+
+def _preview_row(change: Change, now: MethodConfig, then: MethodConfig) -> PreviewRow:
+    before, after = _shown(change, change.before, now), _shown(change, change.after, then)
+    if before == after:  # different values that round to the same text: show them in full
+        before = _shown(change, change.before, now, full=True)
+        after = _shown(change, change.after, then, full=True)
+    return PreviewRow(
+        AREA.get(change.scope, change.scope), change.key, KIND.get(change.kind, change.kind),
+        before, after, change.is_flip,
+    )  # fmt: skip
+
+
+def preview_method(offering: CourseOffering, programme: Programme, version: Any) -> Preview:
+    """Run a method version on a course's real marks beside the one now in force and list what
+    would change. Nothing is stored: no run, no value, no audit entry is written."""
+    built = build(offering, programme)
+    candidate = f"{version.method.name} version {version.number}"
+    current = (
+        "no method yet"
+        if built.version is None
+        else (f"{built.version.method.name} version {built.version.number}")
+    )
+    preview = Preview(current=current, candidate=candidate)
+    if built.offering_input is None or built.config is None:
+        preview.problems = list(built.checklist)
+        return preview
+    try:
+        other = methods.parse_config(version.config_text)
+        diff = diff_methods(built.config, other, built.offering_input)
+    except ValidationError as error:
+        preview.problems = ["This version is not a valid method: " + "; ".join(error.messages)]
+        return preview
+    except EngineError as error:
+        preview.problems = [f"This version cannot be run on this course: {error}"]
+        return preview
+    preview.compared = True
+    preview.problems = list(built.checklist)  # data gaps that make both results provisional
+    preview.rows = [_preview_row(c, built.config, other) for c in diff.changes]
+    return preview

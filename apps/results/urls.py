@@ -5,6 +5,7 @@ from . import views
 app_name = "results"
 
 urlpatterns = [
+    path("method-preview/<uuid:version_id>/", views.method_preview, name="method_preview"),
     path("batch/<uuid:batch_id>/", views.batch_page, name="batch"),
     path("batch/<uuid:batch_id>/compare/", views.batch_compare_page, name="batch_compare"),
     path("batch/<uuid:batch_id>/gaps/", views.batch_gaps_page, name="batch_gaps"),

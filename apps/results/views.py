@@ -14,8 +14,10 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.academics.models import Batch, CourseOffering, Programme, Section
+from apps.academics.services import offerings_visible_to
 from apps.accounts.services import has_permission
 from apps.assessments import services as assessment_services
+from apps.methodology.models import MethodVersion
 from apps.outcomes import services as outcome_services
 
 from . import services
@@ -347,5 +349,42 @@ def batch_gaps_page(request: HttpRequest, batch_id: uuid.UUID) -> HttpResponse:
             "batch": batch,
             "run": None if found is None else found[0],
             "rows": [] if found is None else found[1],
+        },
+    )
+
+
+@login_required
+def method_preview(request: HttpRequest, version_id: uuid.UUID) -> HttpResponse:
+    """Try a method version on a course's real marks and list what would change (a dry run)."""
+    if not has_permission(request.user, "method.edit"):
+        raise PermissionDenied
+    version = get_object_or_404(MethodVersion.objects.select_related("method"), pk=version_id)
+    offerings = [
+        o
+        for o in offerings_visible_to(request.user)
+        if has_permission(request.user, "reports.view", "offering", o.pk)
+    ]
+    chosen = next((o for o in offerings if str(o.pk) == request.GET.get("offering")), None)
+    programmes: list[Programme] = []
+    programme = None
+    preview = None
+    if chosen is not None:
+        programmes = services.programmes_of(chosen)
+        wanted = request.GET.get("programme")
+        programme = next((p for p in programmes if str(p.pk) == wanted), None) or (
+            programmes[0] if len(programmes) == 1 else None
+        )
+        if programme is not None:
+            preview = services.preview_method(chosen, programme, version)
+    return render(
+        request,
+        "results/method_preview.html",
+        {
+            "version": version,
+            "offerings": offerings,
+            "chosen": chosen,
+            "programmes": programmes,
+            "programme": programme,
+            "preview": preview,
         },
     )

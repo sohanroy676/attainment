@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Preview a method - Attainment{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{% url 'methodology:version' version.pk %}">&larr; {{ version.method.name }}, version {{ version.number }}</a></p>
+<h1>Preview this method on a course</h1>
+<p class="lead">This runs the method on a course's real marks and shows what would change compared with the method in use today. It is a preview only: nothing is saved and no result changes.</p>
+<form method="get">
+  <p><label for="offering">Course</label>
+    <select id="offering" name="offering">
+      <option value="">Choose a course</option>
+      {% for o in offerings %}<option value="{{ o.pk }}"{% if chosen and chosen.pk == o.pk %} selected{% endif %}>{{ o.course.title }} ({{ o.term }})</option>{% endfor %}
+    </select></p>
+  {% if programmes|length > 1 %}
+  <p><label for="programme">Programme</label>
+    <select id="programme" name="programme">
+      {% for p in programmes %}<option value="{{ p.pk }}"{% if programme and programme.pk == p.pk %} selected{% endif %}>{{ p.name }}</option>{% endfor %}
+    </select></p>
+  {% endif %}
+  <button type="submit">Preview</button>
+</form>
+
+{% if chosen and not programme and programmes|length > 1 %}
+<p class="notice">This course serves several programmes. Choose one and press Preview.</p>
+{% endif %}
+
+{% if preview %}
+<h2>{{ preview.candidate }} compared with {{ preview.current }}</h2>
+{% if preview.compared %}
+  {% if preview.rows %}
+  <p class="notice"><strong>{{ preview.rows|length }} value{{ preview.rows|length|pluralize }} would change.</strong> Rows marked "status change" change what a person is told.</p>
+  <table>
+    <thead><tr><th>Where</th><th>Item</th><th>What</th><th>Now</th><th>With this method</th><th></th></tr></thead>
+    <tbody>
+    {% for r in preview.rows %}
+    <tr><td>{{ r.area }}</td><td>{{ r.item }}</td><td>{{ r.what }}</td><td>{{ r.before }}</td><td>{{ r.after }}</td><td>{% if r.flip %}<span class="badge warn">status change</span>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="notice ok"><strong>Nothing would change.</strong> This method gives exactly the same results on this course's marks.</p>
+  {% endif %}
+{% endif %}
+{% if preview.problems %}
+<h3>{% if preview.compared %}Things to know{% else %}Why there is no comparison{% endif %}</h3>
+<ul>{% for p in preview.problems %}<li>{{ p }}</li>{% endfor %}</ul>
+{% endif %}
+{% endif %}
+{% endblock %}
