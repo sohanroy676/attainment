@@ -9,6 +9,7 @@ Usability round 2. A plain sentence at the top of course and section results ("C
 
 - Copy last year's question papers (`assessments.copyable_papers`, `copy_chosen_papers`, page `/papers/copy/<offering>/`, link on the course page): a coordinator starts a new offering from the papers of an earlier offering of the same course (questions, maxima, CO tags, choice rules; pass-mark overrides are not copied). All or nothing, one paper per assessment, other colleges' and other courses' papers refused.
 - A course over the years (`results.course_trend`, page `/results/trend/<course>/`, link on the course page): the course and each CO value for every term the course was taught to a programme, signed result first. Shows only terms the viewer may see.
+- Failed sign-ins of a known user name are audited as `auth.login_failed` (user, time, address; never the password). Unknown names write nothing.
 - Two-factor reset by a college administrator (`twofactor.admin_reset`, page `/accounts/people/`, menu entry "People"): clears another person's two-factor sign-in with a reason, audited as `auth.2fa_reset`; you cannot reset your own, and other colleges' users are refused.
 - Progress overview (`workflow.overview`, page `/workflow/progress/`, menu entry "Progress"): one row per course and programme the person may see, with whether a result exists and its stage (not started, reviewed, approved, signed, reopened), and a count per stage.
 

@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.backends import ModelBackend
 from django.http import HttpRequest
 
+from apps.audit import services as audit
 from apps.tenancy.services import set_auth_identity, set_current_college
 
 
@@ -36,4 +37,23 @@ class TenantAuthBackend(ModelBackend):
         if user.check_password(password) and self.user_can_authenticate(user):
             set_current_college(user.college_id)
             return user
+        self._record_failure(request, user)
         return None
+
+    @staticmethod
+    def _record_failure(request: HttpRequest | None, user: Any) -> None:
+        """Write a failed sign-in of a known user name to that college's audit log.
+
+        An unknown user name has no college, so it cannot be written. The password is never
+        logged. The college setting is cleared again: nobody is signed in.
+        """
+        set_current_college(user.college_id)
+        try:
+            audit.record(
+                "auth.login_failed",
+                "user",
+                entity_id=user.pk,
+                ip=audit.client_ip(request) if request is not None else None,
+            )
+        finally:
+            set_current_college(None)
