@@ -10,12 +10,13 @@ import time
 from datetime import timedelta
 from typing import Any
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.utils import timezone
 
 from apps.audit import services as audit
 
 from . import totp
+from .services import has_permission
 
 MAX_FAILURES = 5
 LOCK = timedelta(minutes=15)
@@ -99,6 +100,40 @@ def disable(user: Any, password: str, code: str, ip: str | None = None) -> None:
     user.totp_locked_until = None
     user.save(update_fields=["totp_secret", "totp_confirmed", *FIELDS])
     audit.record("auth.2fa_disabled", "user", entity_id=user.pk, actor_id=user.pk, ip=ip)
+
+
+def admin_reset(user: Any, actor: Any, reason: str, ip: str | None = None) -> None:
+    """A college administrator clears someone else's two-factor sign-in (lost phone and codes).
+
+    The person then signs in with the password alone and can set it up again. You cannot reset
+    your own: that would let a borrowed session skip the password and code `disable` asks for.
+    """
+    if not has_permission(actor, "users.manage"):
+        raise PermissionDenied
+    if actor.pk == user.pk:
+        raise ValidationError("You cannot reset your own two-factor sign-in; turn it off instead.")
+    if user.college_id != actor.college_id:
+        raise PermissionDenied
+    reason = reason.strip()
+    if not reason:
+        raise ValidationError("Say why the two-factor sign-in is being reset.")
+    if not is_enabled(user) and not user.totp_secret:
+        raise ValidationError("Two-factor sign-in is not on for this person.")
+    user.totp_secret = ""
+    user.totp_confirmed = False
+    user.totp_last_step = None
+    user.totp_recovery = []
+    user.totp_failures = 0
+    user.totp_locked_until = None
+    user.save(update_fields=["totp_secret", "totp_confirmed", *FIELDS])
+    audit.record(
+        "auth.2fa_reset",
+        "user",
+        entity_id=user.pk,
+        actor_id=actor.pk,
+        ip=ip,
+        reason=reason[:300],
+    )
 
 
 def recovery_codes_left(user: Any) -> int:
