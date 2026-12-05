@@ -13,7 +13,7 @@ from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
-from apps.academics.models import Batch, CourseOffering, Programme, Section
+from apps.academics.models import Batch, Course, CourseOffering, Programme, Section
 from apps.academics.services import offerings_visible_to
 from apps.accounts.services import has_permission
 from apps.assessments import services as assessment_services
@@ -285,6 +285,46 @@ def batch_inputs_page(request: HttpRequest, batch_id: uuid.UUID) -> HttpResponse
             )
             return redirect(request.path)
     return render(request, "results/batch_inputs.html", {"batch": batch, "rows": rows})
+
+
+@login_required
+def course_trend_page(request: HttpRequest, course_id: uuid.UUID) -> HttpResponse:
+    """One course across the terms it was taught, for one programme (terms the viewer may see)."""
+    course = get_object_or_404(Course, pk=course_id)
+    programmes = list(
+        Programme.objects.filter(sections__offering__course=course).distinct().order_by("name")
+    )
+    wanted = request.GET.get("programme")
+    programme = next((p for p in programmes if str(p.pk) == wanted), None) or (
+        programmes[0] if programmes else None
+    )
+    points: list[services.TrendPoint] = []
+    if programme is not None:
+        visible = [
+            o
+            for o in CourseOffering.objects.filter(
+                course=course, sections__programme=programme
+            ).distinct()
+            if _may_view_course(request, o)
+        ]
+        if not visible:
+            raise PermissionDenied
+        points = services.course_trend(course, programme, visible)
+    elif not has_permission(request.user, "reports.view"):
+        raise PermissionDenied
+    codes = sorted({k for pt in points for k in pt.cos})
+    return render(
+        request,
+        "results/course_trend.html",
+        {
+            "course": course,
+            "programme": programme,
+            "programmes": programmes,
+            "points": points,
+            "codes": codes,
+            "rows": [(c, [pt.cos.get(c) for pt in points]) for c in codes],
+        },
+    )
 
 
 @login_required

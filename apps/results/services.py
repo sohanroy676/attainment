@@ -17,7 +17,7 @@ from django.core.exceptions import ValidationError
 from django.db import connection, transaction
 from django.utils import timezone
 
-from apps.academics.models import Batch, CourseOffering, Programme, Section
+from apps.academics.models import Batch, Course, CourseOffering, Programme, Section
 from apps.accounts.models import User
 from apps.accounts.services import has_permission
 from apps.assessments import services as papers
@@ -1121,3 +1121,51 @@ def preview_method(offering: CourseOffering, programme: Programme, version: Any)
     preview.problems = list(built.checklist)  # data gaps that make both results provisional
     preview.rows = [_preview_row(c, built.config, other) for c in diff.changes]
     return preview
+
+
+@dataclass
+class TrendPoint:
+    offering: CourseOffering
+    source: str  # "signed", "calculated", "provisional" or "none"
+    course: str | None = None
+    cos: dict[str, str | None] = field(default_factory=dict)
+
+
+def course_trend(
+    course: Course, programme: Programme, offerings: list[CourseOffering] | None = None
+) -> list[TrendPoint]:
+    """The same course in every term it was taught to one programme, oldest first.
+
+    Each term shows its signed result if it has one, else its newest run. Values are the ones
+    stored with the run, shown as the run showed them.
+    """
+    found = CourseOffering.objects.filter(course=course, sections__programme=programme).distinct()
+    if offerings is not None:
+        allowed = {o.pk for o in offerings}
+        found = found.filter(pk__in=allowed)
+    found = found.select_related("term__academic_year").order_by(
+        "term__academic_year__start_date", "term__number"
+    )
+    points: list[TrendPoint] = []
+    for offering in found:
+        signed = signed_run(offering, programme)
+        run = signed or latest_run(offering, programme)
+        if run is None:
+            points.append(TrendPoint(offering, "none"))
+            continue
+        shown = {v.key: v for v in run.values.filter(entity__in=["co_final", "course"])}
+        course_value = shown.get("course")
+        source = "signed" if signed else "calculated" if run.status == "complete" else "provisional"
+        points.append(
+            TrendPoint(
+                offering,
+                source,
+                course_value.display or None if course_value else None,
+                {
+                    k: (v.display or None)
+                    for k, v in sorted(shown.items())
+                    if v.entity == "co_final"
+                },
+            )
+        )
+    return points

@@ -61,6 +61,9 @@ On the **Audit log** page you can filter by what was done (the action starts wit
 ## 8h. Starting a new year from last year's papers (course coordinator)
 On the course's result page press **Copy question papers from an earlier year**. Tick the papers you want (one per assessment) and press **Copy**. The questions, maximum marks, outcome tags and choice rules come across; pass-mark overrides do not, because they need a fresh approval. If anything is wrong nothing is copied.
 
+## 8i. A course over the years
+On a course's result page press **This course over the years**. A table lists the course value and every CO for each term the course was taught to that programme, oldest first. A signed result is used where there is one; the status row says whether each column is signed, calculated or provisional. You see only the terms you are allowed to see.
+
 ## 8a. Trying a method before you use it (IQAC)
 Before you activate a new method version, open it under **Methods** and press **Preview on a course**. Choose a course and press Preview. The page runs the new rules on that course's real marks beside the method in use today and lists every value that would change: levels, CO values, the course value and the PO values. Rows marked "status change" would change what a person is told, for example attained becoming not attained. Nothing is saved and no result changes. If the new version cannot be run on that course, the page says why.
 
