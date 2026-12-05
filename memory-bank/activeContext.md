@@ -155,3 +155,11 @@ Owner: follow `docs/owner-checklist.md` (run the app by hand, walk the demo scri
 - Reminders: `workflow.reminders`, user fields `email_reminders`, `reminded_on`; `SITE_URL` for links; the account page (`/accounts/security/`, shown as "My account") holds the opt-out.
 - Course comparison: `results.CourseHistoric`, upload by `batch.prepare` over the programme.
 - Working rules from the owner (2026-12-04): proper branch names (`feature/...`, never `claude/project-thread-...`); keep going without waiting; decide small things myself; stack PRs and do not merge or tag without the owner saying so. Do not run two pytest runs at once (they share one test database).
+
+## v1.1.1 choices (2026-12-05, settled)
+- Failed sign-ins are audited only for an existing user name (`auth.login_failed`, written from `TenantAuthBackend`); unknown names have no college.
+- A college administrator can reset another person's two-factor sign-in (`/accounts/people/`, `users.manage`); self-reset is refused.
+- `.gitleaks.toml` extends the default rules and allowlists one synthetic test password literal (the scan reads full history). New tests should derive wrong passwords from `PASSWORD`, not write literals.
+- Course trend shows only terms the viewer holds `reports.view` over; the progress page lists the same set.
+- Never run two pytest runs at once, including coverage runs (they share one test database); restart PostgreSQL with `pg_ctlcluster 16 main start` after a container restart.
+- Merge order the owner must approve: #24 to #29, #30, #31 to #39, in number order; nothing merged or tagged yet.
