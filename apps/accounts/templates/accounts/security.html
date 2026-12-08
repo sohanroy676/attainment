@@ -21,16 +21,21 @@
 {% elif secret %}
 <p class="lead">Add Attainment to your authenticator app (any app that makes 6-digit codes), then type the code it shows.</p>
 <ol>
-  <li>In the app choose "add account" and "enter a setup key".</li>
-  <li>Account: <strong>{{ request.user.username }}</strong>. Key: <code>{{ secret }}</code></li>
-  <li>Type the 6-digit code the app now shows:</li>
+  <li>Easiest: in the app choose "scan a QR code" and scan this picture.<div class="qr" role="img" aria-label="QR code for the set-up key">{{ qr }}</div></li>
+  <li>Or choose "enter a setup key" (time based). Account: <strong>{{ request.user.username }}</strong>. Key: <code>{{ secret_grouped }}</code></li>
+  <li>Type the 6-digit code the app now shows. Codes change every 30 seconds.</li>
 </ol>
-<p>Some apps open this link directly: <a href="{{ uri }}">set-up link</a></p>
+<p class="lead">If it keeps saying the code is wrong: the phone's time must be set to automatic. This server's time is {{ server_time|date:"Y-m-d H:i:s" }} (UTC).</p>
 <form method="post">
   {% csrf_token %}
   <input type="hidden" name="action" value="confirm">
   <p><label for="code">Code</label><input id="code" name="code" autocomplete="one-time-code" inputmode="numeric" required></p>
   <button type="submit">Turn on</button>
+</form>
+<form method="post">
+  {% csrf_token %}
+  <input type="hidden" name="action" value="renew">
+  <p class="lead">Typed the wrong key, or want to start over? <button type="submit">Make a new key</button> (the old one stops working; remove it from your app).</p>
 </form>
 {% else %}
 <p class="lead">Two-factor sign-in is <strong>off</strong>. Turning it on asks for a code from an app on your phone after your password, so a stolen password alone is not enough.</p>

@@ -154,9 +154,11 @@ def test_the_security_page_turns_it_on_shows_codes_once_and_turns_it_off(
     college = _user()
     client = Client()
     _password_step(client)
-    page = client.post("/accounts/security/", {"action": "start"})
+    page = client.post("/accounts/security/", {"action": "start"}, follow=True)
     secret = _fresh(college).totp_secret
-    assert secret.encode() in page.content and not twofactor.is_enabled(_fresh(college))
+    assert totp.group_secret(secret).encode() in page.content and not twofactor.is_enabled(
+        _fresh(college)
+    )
     done = client.post("/accounts/security/", {"action": "confirm", "code": _now_code(secret)})
     assert b"Save these recovery codes" in done.content and twofactor.is_enabled(_fresh(college))
     assert b"Save these recovery codes" not in client.get("/accounts/security/").content
@@ -211,3 +213,38 @@ def test_two_factor_belongs_to_one_person_only(committed_db: None) -> None:
     _enable(college)
     client = Client()
     assert _password_step(client, "a.v")["Location"] == "/"
+
+
+def test_asking_again_keeps_the_unconfirmed_key_until_renewed(committed_db: None) -> None:
+    college = _user()
+    with college_context(college.id):
+        user = User.objects.get(username="a.u")
+        first = twofactor.begin_enrolment(user)
+        assert twofactor.begin_enrolment(user) == first
+        assert twofactor.begin_enrolment(user, renew=True) != first
+
+
+def test_the_page_survives_a_refresh_and_shows_the_qr(committed_db: None) -> None:
+    _user()
+    client = Client()
+    _password_step(client)
+    page = client.post("/accounts/security/", {"action": "start"}, follow=True)
+    first = page.context["secret"]
+    again = client.post("/accounts/security/", {"action": "start"}, follow=True)
+    assert again.context["secret"] == first
+    assert "<svg" in again.content.decode() and "UTC" in again.content.decode()
+    renewed = client.post("/accounts/security/", {"action": "renew"}, follow=True)
+    assert renewed.context["secret"] != first
+
+
+def test_a_wrong_code_from_a_skewed_clock_says_so(committed_db: None) -> None:
+    college = _user()
+    with college_context(college.id):
+        user = User.objects.get(username="a.u")
+        secret = twofactor.begin_enrolment(user)
+        with pytest.raises(Exception, match="phone's clock is ahead"):
+            twofactor.confirm_enrolment(user, _now_code(secret, 6))
+        with pytest.raises(Exception, match="shows the key you typed"):
+            twofactor.confirm_enrolment(
+                user, "123456" if _now_code(secret) != "123456" else "654321"
+            )
