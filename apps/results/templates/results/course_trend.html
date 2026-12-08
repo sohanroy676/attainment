@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Course over the years - Attainment{% endblock %}
 {% block content %}
-<p class="crumbs"><a href="{% url 'home' %}">&larr; Home</a></p>
+<p class="crumbs"><a href="{{ back.url }}">&larr; {{ back.label }}</a></p>
 <h1>{{ course.title }}: over the years</h1>
 <p class="lead">The same course in each term it was taught. A signed result is used where there is one; otherwise the newest calculated result, marked as such.</p>
 {% if programmes|length > 1 %}

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}My account - Attainment{% endblock %}
 {% block content %}
-<p class="crumbs"><a href="{% url 'home' %}">&larr; Home</a></p>
+<p class="crumbs"><a href="{{ back.url }}">&larr; {{ back.label }}</a></p>
 <h1>My account</h1>
 <h2>Sign-in security</h2>
 {% if new_codes %}

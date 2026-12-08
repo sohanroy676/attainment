@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Explain - Attainment{% endblock %}
 {% block content %}
-<p class="crumbs"><a href="{% url 'home' %}">&larr; Home</a></p>
+<p class="crumbs"><a href="{{ back.url }}">&larr; {{ back.label }}</a></p>
 <h1>How {{ key }} was worked out</h1>
 <p class="lead">Each line below is one step of the calculation, in order, from marks to the number you clicked.</p>
 <p>Method {{ run.method_version }} - engine {{ run.engine_version }} - input hash <code>{{ run.input_hash }}</code></p>

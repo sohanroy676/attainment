@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ version }} - Attainment{% endblock %}
 {% block content %}
-<p class="crumbs"><a href="{% url 'home' %}">&larr; Home</a></p>
+<p class="crumbs"><a href="{{ back.url }}">&larr; {{ back.label }}</a></p>
 <h1>{{ version.method.name }}, version {{ version.number }}</h1>
 <p>Status: <strong>{{ version.get_status_display }}</strong>{% if version.effective_from %}, effective from {{ version.effective_from }}{% endif %}{% if version.effective_to %} to {{ version.effective_to }}{% endif %}</p>
 <p><a href="{% url 'results:method_preview' version.pk %}">Preview on a course</a> (a dry run: see what would change before you activate it)</p>

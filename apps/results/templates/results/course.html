@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Result - Attainment{% endblock %}
 {% block content %}
-<p class="crumbs"><a href="{% url 'home' %}">&larr; Home</a></p>
+<p class="crumbs"><a href="{{ back.url }}">&larr; {{ back.label }}</a></p>
 <h1>{{ offering.course.title }}</h1>
 <p class="lead">A course's result for one programme. Each course outcome (CO) gets a level worked out from the marks, and the course is compared with its target. Click any number to see exactly how it was worked out.</p>
 <p>{{ offering.term }} - {{ programme.name }}</p>
