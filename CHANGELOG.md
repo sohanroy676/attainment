@@ -6,6 +6,7 @@
 - Fix (manual test): the "← Home" crumb on 14 pages now says "← Back" and returns to the page the person came from (same-site referrer only; the page itself, the sign-in page and other sites fall back to Home). When the previous page is Home it still says "← Home".
 - Fix (manual test): `scripts/ops/restore_test.sh` failed with "no such service: ops" because it used only the development compose file. It now defaults to both compose files.
 - Fix (manual test): two-factor set-up. The page shows a QR code (made on the server with `segno`) and the key in blocks of four; pressing the set-up button again or refreshing no longer swaps the key (a separate "Make a new key" button does); a wrong code explains when the phone's clock is minutes off, and the server's UTC time is shown.
+- Fix (manual test): a proposed pass-mark override is now a task ("Decide the proposed pass marks of ...") in My tasks for IQAC and the HoD, linking to the paper page; it disappears when decided or when the result is approved.
 The test report is `docs/test-reports/v1.1.1.md`.
 Usability round 2. A plain sentence at the top of course and section results ("Course attainment 2.92 against a target of 2.2: attained", plus the weakest course outcome) and a collapsible "How to read these tables"; a "Getting started" box on the home page; a skip link, a focusable main area and announced messages for keyboard and screen-reader users. Checked by hand at phone width (375 px): home, marks start, marks grid, help and account pages have no sideways page scroll.
 

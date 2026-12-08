@@ -162,3 +162,19 @@ def test_observations_and_plans_can_be_edited_by_those_who_may_and_the_log_keeps
     auditor.post(url, {"text": "auditor edit"})
     with college_context(w.college.id):
         assert Observation.objects.get(pk=observation.pk).text == "Edited on the page"
+
+
+def test_a_proposed_override_is_a_task_for_iqac_until_it_is_decided(committed_db: None) -> None:
+    w = make_wf_env()
+    with college_context(w.college.id):
+        part = QuestionPart.objects.get(assessment=w.env.internal, code="1a")
+        assert not [t for t in wf.inbox(w.r.iqac) if t.kind == "override"]
+        papers.set_override(part, "2", "as used by the college", w.r.hod)
+        tasks = [t for t in wf.inbox(w.r.iqac) if t.kind == "override"]
+        assert len(tasks) == 1 and tasks[0].assessment_id == w.env.internal.pk
+        assert not [t for t in wf.inbox(w.r.env.lecturer_a) if t.kind == "override"]
+    page = _login("a.iqac").get("/workflow/").content.decode()
+    assert f"/papers/{w.env.internal.pk}/" in page
+    with college_context(w.college.id):
+        papers.decide_override(part, w.r.iqac, approve=True)
+        assert not [t for t in wf.inbox(w.r.iqac) if t.kind == "override"]
