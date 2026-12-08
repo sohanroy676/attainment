@@ -33,7 +33,7 @@ Ask a lecturer who has never seen the app to enter one section's marks using onl
 
 ## 6. Backups (v0.11.0 M2): prove you can restore
 1. `BACKUP_PASSPHRASE='...' scripts/ops/backup.sh`, then copy the file off the machine.
-2. `BACKUP_PASSPHRASE='...' scripts/ops/restore_test.sh`: must end with "restore test passed".
+2. `BACKUP_PASSPHRASE='...' scripts/ops/restore_test.sh`: must end with "restore test passed". It uses both compose files (the audit check service `ops` lives in `docker-compose.prod.yml`); if you saw "no such service: ops", you ran an older copy of the script. Your `.env` needs `DJANGO_SECRET_KEY` and `POSTGRES_PASSWORD` for this (`uv run python scripts/init_env.py` writes them).
 3. Optional but valuable: delete the demo database volume, restore into the live database following `docs/admin-guide.md` section 4, and confirm the signed demo result looks unchanged.
 
 ## 7. The version-by-version manual tests still owed

@@ -6,6 +6,9 @@
 #   BACKUP_PASSPHRASE=... scripts/ops/restore_test.sh [backup file]
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+# The "ops" service (audit check) is defined in the production file, so both files are needed.
+# Set COMPOSE_FILES yourself to use other files.
+: "${COMPOSE_FILES:=-f docker-compose.yml -f docker-compose.prod.yml}"
 # shellcheck source=scripts/ops/common.sh
 . scripts/ops/common.sh
 need_passphrase
