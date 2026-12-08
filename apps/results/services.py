@@ -452,6 +452,16 @@ def batch_outcomes(programme: Programme) -> list[ProgrammeOutcome]:
     return sorted(newest.values(), key=order)
 
 
+def batches_of(offering: CourseOffering, programme: Programme) -> list[Batch]:
+    """The batches (intakes) whose students sit this course, for one programme."""
+    ids = (
+        Section.objects.filter(offering=offering, programme=programme)
+        .values_list("batch_id", flat=True)
+        .distinct()
+    )
+    return list(Batch.objects.filter(pk__in=ids).order_by("start_year"))
+
+
 def batch_offerings(batch: Batch) -> list[CourseOffering]:
     """Every offering that has a section of this batch (and its programme)."""
     ids = (

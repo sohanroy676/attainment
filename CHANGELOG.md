@@ -2,6 +2,7 @@
 
 ## v1.1.1 (unreleased)
 - Fix (manual test): a lecturer's "Submit" task opened a page they were refused. The approval page now opens for anyone who holds rights over at least one section of the course, shows only their sections, offers only the buttons they may press, and hides review, approval and signature. The demo gets a second lecturer (`a.lecturer2`, same password) for section B, because with nobody to submit section B a demo result could never be reviewed. `seed_demo_course` adds that user to an already-seeded demo too. A test now walks the demo from marks to a signed result using only the demo users.
+- Fix (manual test): the course page had no way to reach the batch results. It now lists the batches the course counts towards, with links to the batch result, the batch comparison and the batch approval page (shown only to people with `reports.view` over the programme).
 The test report is `docs/test-reports/v1.1.1.md`.
 Usability round 2. A plain sentence at the top of course and section results ("Course attainment 2.92 against a target of 2.2: attained", plus the weakest course outcome) and a collapsible "How to read these tables"; a "Getting started" box on the home page; a skip link, a focusable main area and announced messages for keyboard and screen-reader users. Checked by hand at phone width (375 px): home, marks start, marks grid, help and account pages have no sideways page scroll.
 

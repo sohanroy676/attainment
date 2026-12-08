@@ -108,3 +108,21 @@ def test_page_shows_all_terms_to_iqac_and_refuses_other_colleges(committed_db: N
     assert "2019-20" in text and "1.50" in text and "2.92" in text
     assert _login("b.iqac").get(url).status_code == 404
     assert b.college.id != a.college.id
+
+
+def test_the_course_page_links_to_the_batch_results_for_those_who_may_see_them(
+    committed_db: None,
+) -> None:
+    r = make_results_env()
+    with college_context(r.college.id):
+        services.calculate(r.offering, r.programme)
+        batch = services.batches_of(r.offering, r.programme)[0]
+    page = _login("a.iqac").get(f"/results/{r.offering.pk}/").content.decode()
+    assert f"/results/batch/{batch.pk}/" in page and f"/workflow/batch/{batch.pk}/" in page
+    # a lecturer sees section pages only, and no batch link
+    assert (
+        f"/results/batch/{batch.pk}/"
+        not in _login("a.lecturer_a")
+        .get(f"/results/{r.offering.pk}/section/{r.env.s.section_a.pk}/")
+        .content.decode()
+    )

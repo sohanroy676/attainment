@@ -11,6 +11,8 @@
   | <a href="{% url 'results:course_compare' offering.pk %}?programme={{ programme.pk }}">Compare with the old workbook</a>
   | <a href="{% url 'results:course_trend' offering.course.pk %}?programme={{ programme.pk }}">This course over the years</a>
   | <a href="{% url 'reports:course_index' offering.pk %}">Reports</a></p>
+{% if batches %}<p>Batch results (this course counts towards them):
+  {% for b in batches %}<a href="{% url 'results:batch' b.pk %}">Batch {{ b.name }}</a> (<a href="{% url 'results:batch_compare' b.pk %}">compare batches</a>, <a href="{% url 'workflow:batch' b.pk %}">approval</a>){% if not forloop.last %} | {% endif %}{% endfor %}</p>{% endif %}
 {% if can_copy_papers %}<p><a href="{% url 'assessments:copy' offering.pk %}">Copy question papers from an earlier year</a></p>{% endif %}
 {% if papers or mapping_definition %}<p>Set-up:
   {% for paper in papers %}<a href="{% url 'assessments:paper' paper.pk %}">Paper: {{ paper.name }}</a>{% if not forloop.last or mapping_definition %} | {% endif %}{% endfor %}
