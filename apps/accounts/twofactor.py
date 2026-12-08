@@ -31,10 +31,14 @@ def is_locked(user: Any) -> bool:
     return user.totp_locked_until is not None and user.totp_locked_until > timezone.now()
 
 
-def begin_enrolment(user: Any) -> str:
-    """A fresh secret, not yet in force. Starting again replaces an unconfirmed secret."""
+def begin_enrolment(user: Any, renew: bool = False) -> str:
+    """A fresh secret, not yet in force. Asking again keeps the unconfirmed secret (a page
+    refresh must not change the key the person already typed into their app); only `renew`
+    replaces it."""
     if is_enabled(user):
         raise ValidationError("Two-factor sign-in is already on.")
+    if user.totp_secret and not renew:
+        return str(user.totp_secret)
     user.totp_secret = totp.new_secret()
     user.save(update_fields=["totp_secret"])
     return str(user.totp_secret)
@@ -46,7 +50,18 @@ def confirm_enrolment(user: Any, code: str, ip: str | None = None) -> list[str]:
         raise ValidationError("Start by asking for a new secret.")
     step = totp.verify(user.totp_secret, code)
     if step is None:
-        raise ValidationError("That code is not right. Check the app and try the next code.")
+        offset = totp.clock_offset_seconds(user.totp_secret, code)
+        if offset is not None:
+            who = "your phone's clock is ahead of" if offset > 0 else "your phone's clock is behind"
+            raise ValidationError(
+                f"The code is right for this key, but {who} this server by about "
+                f"{abs(offset) // 60} min {abs(offset) % 60} s. Set the phone's time to automatic "
+                "(and check the server's clock) and try again."
+            )
+        raise ValidationError(
+            "That code is not right. Check that the app shows the key you typed here, "
+            "and try the next code."
+        )
     codes = totp.new_recovery_codes()
     user.totp_confirmed = True
     user.totp_last_step = step

@@ -14,7 +14,9 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme, urlsafe_base64_decode
+from django.utils.safestring import mark_safe
 from django.views.decorators.http import require_http_methods
 
 from apps.academics.services import offerings_visible_to, sections_visible_to
@@ -89,8 +91,9 @@ def security(request: HttpRequest) -> HttpResponse:
         action = request.POST.get("action")
         ip = audit.client_ip(request)
         try:
-            if action == "start":
-                twofactor.begin_enrolment(user)
+            if action in ("start", "renew"):
+                twofactor.begin_enrolment(user, renew=action == "renew")
+                return redirect("accounts:security")
             elif action == "confirm":
                 context["new_codes"] = twofactor.confirm_enrolment(
                     user, request.POST.get("code", ""), ip=ip
@@ -114,6 +117,9 @@ def security(request: HttpRequest) -> HttpResponse:
     if user.totp_secret and not context["enabled"]:
         context["secret"] = user.totp_secret
         context["uri"] = totp.provisioning_uri(user.totp_secret, user.username)
+        context["secret_grouped"] = totp.group_secret(user.totp_secret)
+        context["qr"] = mark_safe(totp.qr_svg(context["uri"]))  # noqa: S308 (made by segno)
+        context["server_time"] = timezone.now()
     return render(request, "accounts/security.html", context)
 
 

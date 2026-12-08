@@ -66,3 +66,21 @@ def test_recovery_codes_are_distinct_and_hash_the_same_however_typed() -> None:
         codes[0].upper().replace("-", " ")
     )
     assert totp.hash_recovery_code(codes[0]) != totp.hash_recovery_code(codes[1])
+
+
+def test_group_secret_in_blocks_of_four() -> None:
+    assert totp.group_secret("ABCDEFGHIJ") == "ABCD EFGH IJ"
+
+
+def test_qr_is_an_inline_svg_without_scripts() -> None:
+    svg = totp.qr_svg(totp.provisioning_uri(totp.new_secret(), "a.iqac"))
+    assert svg.startswith("<svg") and "<script" not in svg
+
+
+def test_clock_offset_reports_a_phone_that_is_ahead_or_behind() -> None:
+    secret, now = totp.new_secret(), 1_000_000.0
+    step = totp.step_at(now)
+    assert totp.clock_offset_seconds(secret, totp.code_at(secret, step + 5), now) == 150
+    assert totp.clock_offset_seconds(secret, totp.code_at(secret, step - 4), now) == -120
+    assert totp.clock_offset_seconds(secret, totp.code_at(secret, step + 1), now) is None
+    assert totp.clock_offset_seconds(secret, "000000", now) in (None, *range(-600, 601, 30))
