@@ -74,6 +74,9 @@ def course_page(request: HttpRequest, offering_id: uuid.UUID) -> HttpResponse:
             "p": shown,
             "sections": sections,
             "can_indirect": has_permission(request.user, "indirect.enter"),
+            "batches": services.batches_of(offering, programme)
+            if has_permission(request.user, "reports.view", "programme", programme.pk)
+            else [],
             "differs": services.differs_from_signed(offering, programme),
             "overrides": services.overrides_of(offering),
             "proposal": None if run is None else services.proposed_target(run),
