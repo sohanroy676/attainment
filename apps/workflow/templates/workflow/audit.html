@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Audit log - Attainment{% endblock %}
 {% block content %}
-<p class="crumbs"><a href="{% url 'home' %}">&larr; Home</a></p>
+<p class="crumbs"><a href="{{ back.url }}">&larr; {{ back.label }}</a></p>
 <h1>Audit log</h1>
 <p class="lead">A permanent record of who changed what and when. Nothing here can be edited or deleted.</p>
 {% if chain == "ok" %}<p class="notice">Chain check passed on {{ check.checked_at|date:"Y-m-d H:i" }} ({{ check.events }} events).</p>

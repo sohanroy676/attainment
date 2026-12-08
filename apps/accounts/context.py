@@ -1,6 +1,7 @@
 """The menu shown on every page: only the entries this person's roles make useful."""
 
 from typing import Any
+from urllib.parse import urlsplit
 
 from django.http import HttpRequest
 from django.urls import reverse
@@ -26,6 +27,29 @@ MENU: tuple[tuple[str, str, tuple[str, ...]], ...] = (
 )
 
 
+def back_link(request: HttpRequest) -> dict[str, str]:
+    """Where the "back" crumb points: the page the person came from, else Home.
+
+    Only a same-site referrer is used, and never the page itself or the sign-in page.
+    """
+    home = reverse("home")
+    referrer = request.META.get("HTTP_REFERER", "")
+    if referrer:
+        parts = urlsplit(referrer)
+        same_site = not parts.netloc or parts.netloc == request.get_host()
+        path = parts.path
+        if (
+            same_site
+            and path.startswith("/")
+            and not path.startswith("//")
+            and path != request.path
+            and not path.startswith("/accounts/login")
+        ):
+            target = path + (f"?{parts.query}" if parts.query else "")
+            return {"url": target, "label": "Home" if path == home else "Back"}
+    return {"url": home, "label": "Home"}
+
+
 def navigation(request: HttpRequest) -> dict[str, Any]:
     user = getattr(request, "user", None)
     if user is None or not user.is_authenticated:
@@ -42,4 +66,4 @@ def navigation(request: HttpRequest) -> dict[str, Any]:
     here = max(matching, key=lambda i: len(i["url"]), default=None)
     for item in items:
         item["current"] = item is here and (item["url"] != "/" or request.path == "/")
-    return {"menu": items}
+    return {"menu": items, "back": back_link(request)}

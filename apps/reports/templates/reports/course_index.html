@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Reports - Attainment{% endblock %}
 {% block content %}
-<p class="crumbs"><a href="{% url 'home' %}">&larr; Home</a></p>
+<p class="crumbs"><a href="{{ back.url }}">&larr; {{ back.label }}</a></p>
 <h1>Reports: {{ offering.course.title }}</h1>
 <p class="lead">Download the printable reports for this course as PDF or Excel. Each shows the method version and a fingerprint so it can be checked later.</p>
 <p>{{ offering.term }} | <a href="{% url 'results:course' offering.pk %}">Result page</a></p>
