@@ -19,8 +19,8 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
-import openpyxl
 from openpyxl.utils import column_index_from_string, get_column_letter
+from workbook_loader import load_values
 
 OUT = (
     Path(__file__).resolve().parent.parent / "engine" / "tests" / "golden" / "ds_a" / "course.json"
@@ -70,7 +70,7 @@ def question_sheet(  # type: ignore[no-untyped-def]
 
 
 def main(path: str) -> None:
-    wb = openpyxl.load_workbook(path, data_only=True)
+    wb = load_values(path)
     i1_parts, i1 = question_sheet(
         wb["DL-CSE-AIML--VI-Sem-I-internal"], 4, 6, range(8, 75), columns("C", "P"),
         lambda c: c, lambda q: False,
