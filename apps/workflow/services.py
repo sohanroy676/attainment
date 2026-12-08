@@ -73,6 +73,31 @@ def _permission_for(action: str, move_permission: str, assessment: Assessment) -
     return move_permission
 
 
+def cell_rights(user: User, section: Section, assessment: Assessment) -> dict[str, bool]:
+    """Which section buttons this person may press: submit, and accept or return."""
+    return {
+        "submit": has_permission(
+            user,
+            _permission_for("submit", "workflow.submit", assessment),
+            ScopeType.SECTION,
+            section.pk,
+        ),
+        "accept": has_permission(user, "workflow.accept", ScopeType.SECTION, section.pk),
+    }
+
+
+def may_open_stage(user: User, offering: CourseOffering, programme: Programme) -> tuple[bool, bool]:
+    """(may open the approval page, may see the whole course there).
+
+    A lecturer holds rights over their own sections only. They may open the page to submit those,
+    but see only their sections and none of the review, approval or signature steps.
+    """
+    if has_permission(user, "reports.view", ScopeType.OFFERING, offering.pk):
+        return True, True
+    mine = sections_visible_to(user).filter(offering=offering, programme=programme).exists()
+    return mine, False
+
+
 def transition_section(
     section: Section, assessment: Assessment, action: str, actor: User, reason: str = ""
 ) -> SectionState:

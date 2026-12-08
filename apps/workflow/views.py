@@ -14,6 +14,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from apps.academics.models import Batch, CourseOffering, Programme, Section
+from apps.academics.services import sections_visible_to
 from apps.accounts.services import has_permission
 from apps.assessments.models import Assessment
 from apps.audit import services as audit_services
@@ -74,14 +75,26 @@ def _stage_context(
 ) -> dict[str, object]:
     stage = services.stage_of(offering, programme)
     sections = services.sections_of(offering, programme)
+    whole = services.may_open_stage(request.user, offering, programme)[1]
+    if not whole:
+        mine = set(sections_visible_to(request.user).values_list("pk", flat=True))
+        sections = [s for s in sections if s.pk in mine]
     grid = [
         {
             "assessment": a,
-            "cells": [{"section": s, "status": services.section_status(s, a)} for s in sections],
+            "cells": [
+                {
+                    "section": s,
+                    "status": services.section_status(s, a),
+                    "rights": services.cell_rights(request.user, s, a),
+                }
+                for s in sections
+            ],
         }
         for a in offering.assessments.order_by("tool")
     ]
     return {
+        "whole_course": whole,
         "offering": offering,
         "programme": programme,
         "stage": stage,
@@ -107,7 +120,7 @@ def stage_page(
         CourseOffering.objects.select_related("course", "term"), pk=offering_id
     )
     programme = get_object_or_404(Programme, pk=programme_id)
-    if not has_permission(request.user, "reports.view", "offering", offering.pk):
+    if not services.may_open_stage(request.user, offering, programme)[0]:
         raise PermissionDenied
     return render(request, "workflow/stage.html", _stage_context(request, offering, programme))
 
