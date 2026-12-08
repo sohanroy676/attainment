@@ -56,3 +56,42 @@ def test_seeding_the_course_needs_the_demo_colleges_first(committed_db: None) ->
 
     with pytest.raises(CommandError, match="seed_demo"):
         call_command("seed_demo_course", stdout=io.StringIO())
+
+
+def test_the_demo_can_be_taken_from_marks_to_a_signed_result_by_its_own_users(
+    committed_db: None,
+) -> None:
+    """The walk-through of the demo script: every step is open to the person the script names."""
+    from apps.academics.models import Section
+    from apps.accounts.models import User
+    from apps.workflow import services as workflow
+
+    call_command("seed_demo", "--password", "A long demo password 1", stdout=io.StringIO())
+    call_command("seed_demo_course", stdout=io.StringIO())
+    call_command("seed_demo_course", stdout=io.StringIO())  # again: nothing is added twice
+    with college_context(uuid.uuid5(NAMESPACE, "college:a")):
+        who = {n: User.objects.get(username=f"a.{n}") for n in (
+            "lecturer", "lecturer2", "exam", "coordinator", "hod", "principal",
+        )}  # fmt: skip
+        assert User.objects.filter(username="a.lecturer2").count() == 1
+        offering = CourseOffering.objects.get()
+        programme = services.programmes_of(offering)[0]
+        # each lecturer is offered the submissions of their own section, the exam branch the SEE
+        mine = {t.section_id for t in workflow.inbox(who["lecturer"]) if t.kind == "submit"}
+        theirs = {t.section_id for t in workflow.inbox(who["lecturer2"]) if t.kind == "submit"}
+        assert mine and theirs and not (mine & theirs)
+        for assessment in offering.assessments.all():
+            for section in Section.objects.filter(offering=offering):
+                if assessment.tool == "SEE":
+                    actor = who["exam"]
+                else:
+                    actor = who["lecturer"] if section.name == "A" else who["lecturer2"]
+                workflow.transition_section(section, assessment, "submit", actor)
+                workflow.transition_section(section, assessment, "accept", who["coordinator"])
+        assert [t.kind for t in workflow.inbox(who["coordinator"])] == ["review"]
+        workflow.review(offering, programme, who["coordinator"])
+        assert [t.kind for t in workflow.inbox(who["hod"])] == ["approve"]
+        workflow.approve(offering, programme, who["hod"])
+        assert [t.kind for t in workflow.inbox(who["principal"])] == ["sign"]
+        workflow.sign(offering, programme, who["principal"])
+        assert workflow.stage_of(offering, programme).status == "signed"

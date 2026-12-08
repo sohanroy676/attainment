@@ -11,6 +11,7 @@ created with the same ids. Safe to run again (it does nothing if the course exis
 """
 
 import random
+import secrets
 import uuid
 from datetime import date
 from decimal import Decimal
@@ -31,7 +32,8 @@ from apps.academics.models import (
     Term,
 )
 from apps.accounts.management.commands.seed_demo import NAMESPACE
-from apps.accounts.models import User
+from apps.accounts.models import Role, ScopeType, User
+from apps.accounts.services import assign_role, create_user
 from apps.assessments import services as papers
 from apps.assessments.models import Assessment
 from apps.marks import services as marks
@@ -107,6 +109,8 @@ class Command(BaseCommand):
             with college_context(college_id):
                 if Course.objects.filter(title__startswith="Deep Learning").exists():
                     self.stdout.write(f"Demo college {code.upper()} already has the course.")
+                    if self._second_lecturer(code):
+                        self.stdout.write(f"  added {code}.lecturer2 for the second section.")
                     continue
                 self._seed(code)
             offering_id = uuid.uuid5(NAMESPACE, f"{code}:offering")
@@ -116,6 +120,29 @@ class Command(BaseCommand):
             done.append(code.upper())
         if done:
             self.stdout.write(f"Added the demo course to college(s) {', '.join(done)}.")
+
+    def _second_lecturer(self, code: str) -> bool:
+        """The demo's second section needs its own lecturer, or its marks can never be
+        submitted and the result can never be reviewed. Same password as the first lecturer."""
+        username = f"{code}.lecturer2"
+        first = User.objects.filter(username=f"{code}.lecturer").first()
+        sections = list(
+            Section.objects.filter(offering__course__title__startswith="Deep Learning").order_by(
+                "name"
+            )
+        )
+        if User.objects.filter(username=username).exists() or first is None or len(sections) < 2:
+            return False
+        user = create_user(
+            username,
+            secrets.token_urlsafe(18),
+            email=f"{username}@example.org",
+            full_name=first.full_name.replace("Lecturer", "Lecturer (section B)"),
+        )
+        user.password = first.password  # the one demo password, as for every demo account
+        user.save(update_fields=["password"])
+        assign_role(user, Role.LECTURER, ScopeType.SECTION, sections[1].pk, reason="demo seed")
+        return True
 
     def _seed(self, code: str) -> None:
         rng = random.Random(f"demo-{code}")  # noqa: S311 - invented demo marks, not security
@@ -151,6 +178,8 @@ class Command(BaseCommand):
                 )  # fmt: skip
                 sections.append((section, size))
             self._roster(sections, batch, offering, scheme["scope"])
+            self._second_lecturer(code)
+            user["lecturer2"] = User.objects.get(username=f"{code}.lecturer2")
 
             outcomes.create_programme_outcomes(programme, POS)
             definition = outcomes.create_definition(course, [(co, f"Outcome {co}") for co in COS])
@@ -198,7 +227,7 @@ class Command(BaseCommand):
                     if tool == "SEE"
                     else user["lecturer"]
                     if index == 0
-                    else user["coordinator"]
+                    else user["lecturer2"]
                 )
                 for enrolment in roster.enrolments_in(section):
                     sheet = marks.get_row(enrolment, paper, create=True)
