@@ -19,7 +19,7 @@ from apps.accounts.models import RoleAssignment, ScopeType, User
 from apps.accounts.permissions import PERMISSIONS
 from apps.accounts.services import has_permission
 from apps.assessments import services as papers
-from apps.assessments.models import Assessment
+from apps.assessments.models import Assessment, QuestionPart
 from apps.audit import services as audit
 from apps.audit.models import AuditEvent
 from apps.marks import services as marks
@@ -477,7 +477,7 @@ def has_support_access(user: User, now: datetime | None = None) -> bool:
 # inbox -----------------------------------------------------
 @dataclass(frozen=True)
 class Task:
-    kind: str  # submit, accept, review, approve, sign (and prepare for a batch)
+    kind: str  # submit, accept, review, approve, sign, override (and prepare for a batch)
     label: str
     offering_id: uuid.UUID | None
     section_id: uuid.UUID | None = None
@@ -534,8 +534,32 @@ def inbox(user: User) -> list[Task]:
         tasks.append(
             Task(kind, f"{kind.capitalize()} {label}", offering.pk, programme_id=programme.pk)
         )
+    tasks.extend(_override_tasks(user))
     tasks.extend(_batch_tasks(user))
     return tasks
+
+
+def _override_tasks(user: User) -> list[Task]:
+    """Proposed pass-mark overrides waiting for a decision, one task per question paper."""
+    pending = (
+        Assessment.objects.filter(
+            parts__override_status=QuestionPart.OverrideStatus.PENDING,
+        )
+        .exclude(status__in=(Assessment.Status.APPROVED, Assessment.Status.LOCKED))
+        .select_related("offering__course")
+        .distinct()
+        .order_by("offering__course__title", "tool")
+    )
+    return [
+        Task(
+            "override",
+            f"Decide the proposed pass marks of {a.offering.course.title} {a.name}",
+            a.offering_id,
+            assessment_id=a.pk,
+        )
+        for a in pending
+        if has_permission(user, "override.apply", ScopeType.OFFERING, a.offering_id)
+    ]
 
 
 def _batch_tasks(user: User) -> list[Task]:
