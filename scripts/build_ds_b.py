@@ -18,7 +18,7 @@ import sys
 from decimal import Decimal
 from pathlib import Path
 
-import openpyxl
+from workbook_loader import load_values
 
 OUT = Path(__file__).resolve().parent.parent / "engine" / "tests" / "golden" / "ds_b" / "batch.json"
 SHEET = "CSE_PO_Attainment"
@@ -31,7 +31,7 @@ def number(value: object) -> str | None:
 
 
 def main(path: str) -> None:
-    wb = openpyxl.load_workbook(path, data_only=True)
+    wb = load_values(path)
     ws = wb[SHEET]
     header = [cell.value for cell in ws[7]]
     po_columns = {str(h): i for i, h in enumerate(header) if h and str(h).startswith(("PO", "PSO"))}
