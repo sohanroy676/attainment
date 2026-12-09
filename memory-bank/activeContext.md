@@ -145,6 +145,9 @@ v0.1.0 to v1.0.1 are merged to `main` and tagged; CI is green; feature branches 
 - Tester feedback: the app must be usable without the assistant. Still open from that review: more per-page help, further UI polish, and the owner's decision on the coordinator's `/admin/` access.
 - Cloud testing without Docker: local PostgreSQL 16, `docker/db/init-roles.sh`, scratch env file; run the server with `DJANGO_SETTINGS_MODULE=config.settings.dev`.
 
+## Status 2026-12-09
+- Owner ran manual test parts 1 to 3; fixes merged (see progress.md). Still owed by the owner: remaining manual parts, mentor answers (Internal-II any 4 of 6, official result 2.18 or 2.32, target revision, indirect workbooks), decision whether the anonymised golden JSON may be committed, release-gate records, tags.
+
 ## Next step
 Owner: follow `docs/owner-checklist.md` (run the app by hand, walk the demo script, print reports, restore a backup, bring DS-A and DS-B, ask the mentor the open questions) and bring the findings to the next session. Then: golden tests, fixes from the manual tests, release-gate records, and v1.1.0.
 
